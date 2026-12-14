@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import time
 import re
 from pathlib import Path
 from typing import Any, AsyncGenerator, Final
@@ -174,11 +176,45 @@ class MementoSAgent:
             len(messages),
             tools_count,
         )
-        response = await self.llm.chat(
-            messages=messages,
-            tools=tool_schemas,
-            model=self.model,
-        )
+        if not hasattr(self, "telemetry"):
+            self.telemetry: list[dict[str, Any]] = []
+        llm_timeout = float(os.getenv("LLM_TIMEOUT", "240"))
+        response = None
+        for _llm_attempt in range(2):
+            t_llm = time.perf_counter()
+            try:
+                response = await asyncio.wait_for(
+                    self.llm.chat(
+                        messages=messages,
+                        tools=tool_schemas,
+                        model=self.model,
+                    ),
+                    timeout=llm_timeout,
+                )
+                self.telemetry.append({
+                    "event": "llm_call_end",
+                    "model": model_name,
+                    "latency_seconds": response.latency_seconds or round(time.perf_counter() - t_llm, 3),
+                    "prompt_tokens": response.prompt_tokens,
+                    "completion_tokens": response.completion_tokens,
+                    "cached_tokens": response.cached_tokens,
+                    "timed_out": False,
+                    "tool_call_count": len(response.tool_calls or []),
+                })
+                break
+            except asyncio.TimeoutError:
+                self.telemetry.append({
+                    "event": "llm_call_end",
+                    "model": model_name,
+                    "latency_seconds": round(time.perf_counter() - t_llm, 3),
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "cached_tokens": 0,
+                    "timed_out": True,
+                    "error": f"LLM generation timeout after {llm_timeout}s (attempt {_llm_attempt+1}/2)",
+                })
+                if _llm_attempt == 1:
+                    raise RuntimeError(f"LLM generation timeout after {llm_timeout}s (2 attempts)") from None
         if response.tool_calls:
             names = {tc.name for tc in response.tool_calls}
             logger.info(
@@ -200,29 +236,56 @@ class MementoSAgent:
         response: LLMResponse,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         skill_calls = _response_to_skill_calls(response)
+        # Some OpenAI-compatible gateways and models reject empty content blocks
+        # when tool_calls are present. Use a single space placeholder.
+        _content = response.content or ""
+        if not _content and skill_calls:
+            _content = " "
         assistant_msg: dict[str, Any] = {
             "role": "assistant",
-            "content": response.content or "",
+            "content": _content,
             "tool_calls": [skill_call_to_openai_payload(sc) for sc in skill_calls],
         }
         tool_msgs: list[dict[str, Any]] = []
         for sc in skill_calls:
             args_str = json.dumps(sc.arguments, ensure_ascii=False)
             logger.info("Skill call: %s(%s)", sc.name, args_str[:200])
+            if not hasattr(self, "telemetry"):
+                self.telemetry = []
+            tool_timeout = float(os.getenv("TOOL_TIMEOUT_SECONDS", "30"))
+            t_tool = time.perf_counter()
+            tool_timed_out = False
+            tool_err = None
             try:
-                if is_builtin_tool(sc.name):
-                    result = await execute_builtin_tool(sc.name, sc.arguments)
-                else:
-                    result = await self.skill_manager.call(sc.name, sc.arguments)
+                coro = (
+                    execute_builtin_tool(sc.name, sc.arguments)
+                    if is_builtin_tool(sc.name)
+                    else self.skill_manager.call(sc.name, sc.arguments)
+                )
+                result = await asyncio.wait_for(coro, timeout=tool_timeout)
                 result_preview = (result[:200] + "…") if len(result) > 200 else result
                 logger.info(
                     "Skill call result: %s -> len=%d, preview=%s",
                     sc.name, len(result), result_preview,
                 )
+            except asyncio.TimeoutError:
+                tool_timed_out = True
+                tool_err = f"tool_timeout after {tool_timeout}s"
+                result = f"Error: Tool '{sc.name}' timed out after {tool_timeout}s. Try a simpler query or another source."
+                logger.warning("Skill %s timed out after %.1fs", sc.name, tool_timeout)
             except Exception as e:
+                tool_err = f"{type(e).__name__}: {e}"
                 logger.exception("Skill %s failed: %s", sc.name, e)
                 result = f"Error: {e}"
                 logger.info("Skill call result: %s -> Error: %s", sc.name, e)
+            self.telemetry.append({
+                "event": "tool_call_metrics",
+                "tool_call_id": sc.id,
+                "tool_name": sc.name,
+                "duration_seconds": round(time.perf_counter() - t_tool, 3),
+                "timed_out": tool_timed_out,
+                "error": tool_err,
+            })
 
             verification = _verify_paths_note(args_str, result)
             if verification:
@@ -301,7 +364,18 @@ class MementoSAgent:
         max_reminders = 2
         no_tool_self_checked = False  # Layer 1: fired at most once per turn
 
+        wrap_nudge_sent = False
         for step in range(1, max_iter + 1):
+            if not wrap_nudge_sent and max_iter >= 10 and step == max_iter - 5:
+                wrap_nudge_sent = True
+                messages.append({
+                    "role": "user",
+                    "content": (
+                        "[System] 5 steps remaining before worker step limit. "
+                        "Write all collected findings to the workboard via `edit_workboard` NOW, "
+                        "then immediately end with a concise 1-2 sentence `<memento_s_final>` response."
+                    ),
+                })
             logger.info("ReAct step %d/%d", step, max_iter)
             response = await self._llm_step(messages, tool_schemas)
 
@@ -499,9 +573,14 @@ class MementoSAgent:
 
                 if response.tool_calls:
                     skill_calls = _response_to_skill_calls(response)
+                    # Some OpenAI-compatible gateways and models reject empty content blocks
+                    # when tool_calls are present. Use a single space placeholder.
+                    _content = response.content or ""
+                    if not _content and skill_calls:
+                        _content = " "
                     assistant_msg: dict[str, Any] = {
                         "role": "assistant",
-                        "content": response.content or "",
+                        "content": _content,
                         "tool_calls": [skill_call_to_openai_payload(sc) for sc in skill_calls],
                     }
                     tool_msgs: list[dict[str, Any]] = []

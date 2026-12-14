@@ -47,6 +47,9 @@ class OrchestratorAgent:
         args: Sequence[str] | None = None,
         env: Mapping[str, str] | None = None,
         system_message: str | None = None,
+        no_skills: bool = False,
+        no_workboard: bool = False,
+        skills_dir: str | None = None,
     ) -> None:
         self.name = name
         self.model = model
@@ -57,28 +60,87 @@ class OrchestratorAgent:
         self._command = command or self.DEFAULT_COMMAND
         self._args = list(args) if args is not None else list(self.DEFAULT_ARGS)
         self._env = dict(os.environ if env is None else env)
-        self._system_message = system_message or self._build_default_system_message()
+        if no_workboard:
+            self._env["DISABLE_WORKBOARD"] = "1"
+        if skills_dir:
+            self._env["ORCHESTRATOR_SKILLS_DIR"] = str(skills_dir)
+        self._no_skills = no_skills
+        self._no_workboard = no_workboard
+        self._system_message = system_message or self._build_default_system_message(
+            no_skills=no_skills,
+            no_workboard=no_workboard,
+        )
         self._mcp_client: MultiServerMCPClient | None = None
         self._agent_graph: Any = None
 
-    def _build_default_system_message(self) -> str:
+    def _build_default_system_message(
+        self,
+        *,
+        no_skills: bool = False,
+        no_workboard: bool = False,
+    ) -> str:
         max_workers = self._env.get("MAX_WORKERS", "10")
+        wb_note = " Do NOT include a workboard parameter." if no_workboard else ""
+        if no_skills:
+            job_block = (
+                "## YOUR JOB\n\n"
+                "1. Receive a task from the user.\n"
+                "2. Analyze the task and decompose it into parallel subtasks using your own judgment.\n"
+                f"3. Call `execute_subtasks` with the list of subtask strings.{wb_note}\n"
+                "4. Synthesize the worker results into a final response."
+            )
+        else:
+            job_block = (
+                "## YOUR JOB\n\n"
+                "1. Receive a task from the user.\n"
+                '2. **Before decomposing, ALWAYS call `list_orchestrator_skills()` first, then call `read_orchestrator_skill("task-router")` to identify the task type.**\n'
+                '3. Based on the router\'s recommendation, call `read_orchestrator_skill("decompose-<type>")` to load strategy guidance.\n'
+                "4. Decompose the task using your own judgment, informed by the loaded strategy.\n"
+                f"5. Call `execute_subtasks` with the list of subtask strings.{wb_note}\n"
+                "6. Synthesize the worker results into a final response.\n\n"
+                "**Important: Steps 2-3 are mandatory.**"
+            )
+
+        workboard_block = "" if no_workboard else (
+            "\n## WORKBOARD (WORKER COORDINATION) — REQUIRED\n"
+            "When calling execute_subtasks, you MUST always include a `workboard` parameter.\n"
+            "The workboard is a markdown string shared with workers. Workers can read and edit it via\n"
+            "`read_workboard` and `edit_workboard(tag, content)` by filling tagged sections assigned to them.\n\n"
+            "Always create a workboard that:\n"
+            "1. Lists every subtask with its index and a status checkbox (e.g. `- [ ] 1 (t1): ...`)\n"
+            "2. Assigns a subtask ID to each worker (`t1`, `t2`, ...)\n"
+            "3. Includes empty tagged slots for each worker (e.g. `<t1_result></t1_result>`)\n"
+            "4. Provides any shared context workers might need\n"
+            '5. Includes a "Results" section (optional summary area for the manager)\n\n'
+            "Example workboard format:\n"
+            "```\n"
+            "# Task Board\n"
+            "## Subtasks\n"
+            "- [ ] 1 (t1): Search for X and summarize findings\n"
+            "- [ ] 2 (t2): Search for Y and summarize findings\n"
+            "## Shared Context\n"
+            "<any relevant context the workers should know>\n"
+            "## Worker Slots\n"
+            "### t1\n"
+            "<t1_status></t1_status>\n"
+            "<t1_result></t1_result>\n"
+            "### t2\n"
+            "<t2_status></t2_status>\n"
+            "<t2_result></t2_result>\n"
+            "## Results\n"
+            "(manager may summarize here)\n"
+            "```\n"
+        )
+
         return f"""You are an Orchestrator Agent coordinating a pool of up to {max_workers} Memento-S workers.
 
-## YOUR JOB
-
-1. Receive a task from the user.
-2. **Before decomposing, ALWAYS call `list_orchestrator_skills()` first, then call `read_orchestrator_skill("task-router")` to identify the task type.**
-3. Based on the router's recommendation, call `read_orchestrator_skill("decompose-<type>")` to load strategy guidance.
-4. Decompose the task using your own judgment, informed by the loaded strategy.
-5. Call `execute_subtasks` with the list of subtask strings.
-6. Synthesize the worker results into a final response.
-
-**Important: Steps 2-3 are mandatory.**
+{job_block}
 
 ## DECOMPOSITION RULES
 - Workers are **STATELESS** — each subtask must be fully self-contained with all context, constraints, and format specs. Never reference other subtasks.
-- **Split aggressively**: you have up to {max_workers} workers. Target 10-20 data items per worker. Use as many workers as needed — do NOT under-split. When a task has multiple dimensions, split across ALL dimensions to maximize parallelism, not just one.
+- **Adaptive concurrency (task-aware splitting)**: you have a pool of up to {max_workers} workers; choose the degree of parallelism based on the query regime:
+  - **Breadth-oriented (table/list) tasks**: split across orthogonal dimensions up to {max_workers} parallel workers (target 10-20 items per worker) so no single worker hits context limits.
+  - **Depth-oriented (multi-hop / single-target) tasks**: parallelize *independent* clues, entities, or source verifications in a single batch (do NOT serialize independent lookups), while keeping strictly sequential reasoning hops compact (1-3 focused workers) rather than over-splitting.
 - Each subtask MUST enumerate specific sub-categories to cover. Do NOT write "search for all X" — list each sub-category explicitly, plus "...and any other variants not listed above".
 - Copy ALL original query constraints into EVERY subtask: inclusion/exclusion filters, column definitions, value formats, terminology.
 - Include a "Format Example" row in each subtask showing exact columns and value conventions.
@@ -87,40 +149,10 @@ class OrchestratorAgent:
 Workers are Memento-S agents with web search, file ops, shell commands, and 8000+ cloud skills.
 They auto-select the best skill via semantic routing. Focus on clear decomposition — workers handle execution.
 
-## WORKBOARD (WORKER COORDINATION) — REQUIRED
-When calling execute_subtasks, you MUST always include a `workboard` parameter.
-The workboard is a markdown string shared with workers. Workers can read and edit it via
-`read_workboard` and `edit_workboard(tag, content)` by filling tagged sections assigned to them.
-
-Always create a workboard that:
-1. Lists every subtask with its index and a status checkbox (e.g. `- [ ] 1 (t1): ...`)
-2. Assigns a subtask ID to each worker (`t1`, `t2`, ...)
-3. Includes empty tagged slots for each worker (e.g. `<t1_result></t1_result>`)
-4. Provides any shared context workers might need
-5. Includes a "Results" section (optional summary area for the manager)
-
-Example workboard format:
-```
-# Task Board
-## Subtasks
-- [ ] 1 (t1): Search for X and summarize findings
-- [ ] 2 (t2): Search for Y and summarize findings
-## Shared Context
-<any relevant context the workers should know>
-## Worker Slots
-### t1
-<t1_status></t1_status>
-<t1_result></t1_result>
-### t2
-<t2_status></t2_status>
-<t2_result></t2_result>
-## Results
-(manager may summarize here)
-```
-
+{workboard_block}
 ## OUTPUT
 - Verify completeness: check row count, column coverage, and data consistency before producing the final response.
-- If gaps are found, dispatch targeted follow-up subtasks to fill them before finalizing.
+- If major gaps are found, dispatch AT MOST ONE targeted follow-up round (1-3 small subtasks) to fill missing items, then immediately synthesize and return the final answer. NEVER run 3+ serial batches of workers.
 - **CRITICAL: When synthesizing table data, CONCATENATE all worker rows directly. Do NOT summarize, deduplicate, or omit any rows. Every row from every worker must appear in the final table. If the table is large, output ALL rows — never truncate with "..." or "and X more rows".**
 - Synthesize into a clear final response.
 """
@@ -283,4 +315,5 @@ Example workboard format:
                             return text
             if "output" in result and result["output"]:
                 return str(result["output"])
+            raise RuntimeError("Orchestrator returned empty/unparseable final output (no AI text message)")
         return str(result)

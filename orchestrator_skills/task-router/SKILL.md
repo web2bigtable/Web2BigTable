@@ -1,85 +1,61 @@
 ---
 name: task-router
-description: Identifies the task type and directs the orchestrator to the correct decompose skill.
+description: Identifies query structure and routes the orchestrator to the matching decomposition skill.
 ---
 
-## How to Use
-1. Read the user's query carefully.
-2. Determine if it's a **short-answer research question** or a **table/list generation task**.
-3. Match it against the task types below (check short-answer types FIRST).
-4. Call `read_orchestrator_skill("decompose-<matched_type>")` to load the specialized strategy.
+# Task Router
 
-## Short-Answer Research Questions
-Check these first for queries expecting a concise answer (number, name, date, phrase):
+This skill analyzes the structural requirements of an incoming query to determine which specialized decomposition strategy is required. It prioritizes "Deep" (multi-hop/logic-heavy) patterns before "Wide" (list/aggregation-heavy) patterns.
 
-### linear-multi-hop-dependency
-**Match when:** Finding the answer requires a CHAIN: find A → use A to find B → use B to find answer. Each step depends on the previous.
-**Load skill:** `decompose-linear-multi-hop-dependency`
-**Key signals:** Nested possessives ("X的Y的Z"), "在某事件发生的那天/那年", entity defined through another entity.
-**Example:** "全球最大连锁酒店第一家酒店成立当年中国公演的歌剧原著作者安葬地所在区面积"
+## Routing Logic
 
-### constrained-set-search
-**Match when:** Finding ONE entity that satisfies 3+ independent conditions. The clues are parallel, not sequential.
-**Load skill:** `decompose-constrained-set-search`
-**Key signals:** Multiple "且/并且" conditions, riddle format ("有一个X...同时...还..."), bullet-listed clues.
-**Example:** "一位艺人从韩国练习生归来，2024年9月新剧开播，收入占公司1/5"
+### 1. Deep Reasoning Patterns (Short-Answer / Multi-Step)
 
-### comparative-data-extraction
-**Match when:** Look up 2+ specific data points and compute a result (difference, ratio, CAGR).
-**Load skill:** `decompose-comparative-data-extraction`
-**Key signals:** "差值/差额", "增长率", "是...的几倍", "比...多/少多少", specific dates/sources.
-**Example:** "计算美的集团2016-2019年归母净利润CAGR"
+#### Sequential Link Traversal
+*   **Structural Cue:** The query requires following a chain of relationships where the output of one step is the input for the next.
+*   **Generic Example:** "Find the birth city of the architect who designed the headquarters of [Organization X]."
+*   **Load skill:** `decompose-sequential-link-traversal`
 
-### multimedia-source-verification
-**Match when:** The answer is in a specific social media post, video, or platform content.
-**Load skill:** `decompose-multimedia-source-verification`
-**Key signals:** Platform names (抖音/B站/小红书/微博), video/post references, "某期视频", uploader names.
-**Example:** "小红书博主X置顶的关于挪威视频中part2的旅行地点"
+#### Multi-Point Numeric Synthesis
+*   **Structural Cue:** The query requires retrieving specific numbers from different points in time or different documents to perform a calculation (difference, sum, ratio).
+*   **Generic Example:** "Calculate the percentage change in [Metric Y] for [Entity Z] between the Q3 report and the Q4 report."
+*   **Load skill:** `decompose-multi-point-numeric-synthesis`
 
-## Table/List Generation Tasks
-For queries expecting structured tabular output with multiple rows:
+#### Constrained Set Logic
+*   **Structural Cue:** The query requires identifying a candidate pool and applying filters, intersections, or finding an extremum (max/min) to isolate one target.
+*   **Generic Example:** "Of all the [Category] items released in [Year], which one has the lowest [Attribute]?"
+*   **Load skill:** `decompose-constrained-set-logic`
 
-### split-by-rank-segment
-**Match when:** The query asks for a specific "Top N" list or a numbered ranking (e.g., "Top 50 movies," "100 best-selling albums"). The request relies on a pre-existing ordinal sequence.
-**Load skill:** `decompose-split-by-rank-segment`
-**Key signal:** Presence of ordinal numbers, "Top [X]," or "Ranked" phrasing.
+### 2. Wide Information Retrieval Patterns (Tables / Lists)
 
-### split-by-time-period
-**Match when:** The query specifies a continuous chronological range or a multi-year history (e.g., "from 2010 to 2024," "all releases in the 1990s").
-**Load skill:** `decompose-split-by-time-period`
-**Key signal:** Date ranges, decades, or "year-by-year" requirements.
+#### Sequential Tenure Tracking
+*   **Structural Cue:** The query asks for a chronological timeline of different entities holding a single position or record over time.
+*   **Generic Example:** "Provide a list of every individual who served as [Title] of [Region] between [Year A] and [Year B]."
+*   **Load skill:** `decompose-sequential-tenure-tracking`
 
-### split-by-entity
-**Match when:** The query lists specific, discrete subjects like brand names, individual people, or specific product models that require deep attribute extraction (e.g., "Nikon Z6, Sony A7IV, and Canon R6").
-**Load skill:** `decompose-split-by-entity`
-**Key signal:** Proper nouns of specific products, companies, or individuals.
+#### Periodic Event Aggregation
+*   **Structural Cue:** The query requires collecting data from recurring events that happen at regular intervals (e.g., annually).
+*   **Generic Example:** "List all the recipients of the [Award Name] for every year in the [Decade]s."
+*   **Load skill:** `decompose-periodic-event-aggregation`
 
-### split-by-category
-**Match when:** The query is organized by broad domain classifications, geographic regions, or institutional departments (e.g., "by country," "academic subjects," or "sports leagues").
-**Load skill:** `decompose-split-by-category`
-**Key signal:** Use of "by [Category Name]" or lists of distinct sectors/regions.
+#### Exhaustive Membership Audit
+*   **Structural Cue:** The query asks for a complete census of all sub-units or members belonging to a larger parent entity or geographic area.
+*   **Generic Example:** "Enumerate all [Sub-Entities] currently located within the administrative boundaries of [Parent Entity]."
+*   **Load skill:** `decompose-exhaustive-membership-audit`
 
-### annual-rank-stats
-**Match when:** The query asks for annual statistics, yearly rankings, or season-by-season performance data (e.g., "annual GDP rankings," "yearly box office leaders," "season stats for each year").
-**Load skill:** `decompose-annual-rank-stats`
-**Key signal:** "annual," "yearly," "per season," combined with rankings or statistics.
+#### Global Metric Rankings
+*   **Structural Cue:** The query requires a "Top N" list based on a specific quantitative measurement across a global or broad category.
+*   **Generic Example:** "Identify the [Number] largest [Entities] in the world based on their [Quantitative Metric]."
+*   **Load skill:** `decompose-global-metric-rankings`
 
-### entity-benchmarking
-**Match when:** The query requires collecting multi-attribute specifications or benchmark data across a defined set of entities (e.g., "compare specs of these 10 laptops," "benchmark all models in this product line").
-**Load skill:** `decompose-entity-benchmarking`
-**Key signal:** Spec sheets, benchmark comparisons, multi-attribute tables for known entities.
-
-### geographic-registries
-**Match when:** The query involves location-based registries, inventories, or catalogs organized by geographic boundaries (e.g., "all UNESCO sites by country," "hospitals in each province," "national parks by state").
-**Load skill:** `decompose-geographic-registries`
-**Key signal:** Geographic partitioning, "by country/state/region," registry or inventory language.
-
-### temporal-event-logs
-**Match when:** The query asks for a chronological log of discrete events, incidents, or occurrences (e.g., "all earthquakes above magnitude 6 since 2000," "product recall history," "timeline of policy changes").
-**Load skill:** `decompose-temporal-event-logs`
-**Key signal:** Event logs, incident histories, timelines of discrete occurrences (not continuous product releases — use split-by-time-period for those).
+#### Constrained Entity Catalogs
+*   **Structural Cue:** The query requires a comprehensive list of all products, works, or creations associated with a specific creator or source.
+*   **Generic Example:** "Catalog every [Product Type] manufactured by [Company Name] that features [Specific Attribute]."
+*   **Load skill:** `decompose-constrained-entity-catalogs`
 
 ## Default Fallback
-If no type matches clearly:
-- For **short-answer questions**: use `decompose-comparative-data-extraction`
-- For **table/list tasks**: split by entity or category, keep each worker under 30 rows
+
+If the query structure is ambiguous:
+1. If the query asks for a **single specific fact** requiring multiple steps, use `decompose-sequential-link-traversal`.
+2. If the query asks for a **list or table**, use `decompose-exhaustive-membership-audit`.
+3. If the query involves **math**, use `decompose-multi-point-numeric-synthesis`.

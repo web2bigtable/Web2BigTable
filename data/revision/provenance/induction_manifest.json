@@ -1,0 +1,127 @@
+{
+  "timestamp": "2026-12-14T17:55:14.227086+00:00",
+  "elapsed_seconds": 1207.91,
+  "seed": 42,
+  "models": {
+    "orchestrator": "openai/gpt-5-mini",
+    "worker": "google/gemini-3-flash-preview",
+    "reflect": "google/gemini-3-flash-preview"
+  },
+  "input_datasets": {
+    "wide": {
+      "path": "data/revision/wideseek_r1_external20.jsonl",
+      "sha256": "2e2cb37b92f31abcb6efbedfcd3f9538459b151577c05f57a5405e21f4661818",
+      "count": 20
+    },
+    "deep": {
+      "path": "data/revision/xbench_adapted20.jsonl",
+      "sha256": "0fa471331a76a5dd045ebe5f6a8e23625dad22cbcd30f7cbe2925aef672238d3",
+      "count": 20
+    }
+  },
+  "episode_order": [
+    "wsr1-3254f2c13356",
+    "wsr1-75670f8fb509",
+    "wsr1-bf5bc4384451",
+    "xbench_adapted_917",
+    "xbench_adapted_906",
+    "xbench_adapted_905",
+    "xbench_adapted_911",
+    "wsr1-1ded39a4f7ef",
+    "wsr1-228d56386ce5",
+    "xbench_adapted_913",
+    "xbench_adapted_902",
+    "xbench_adapted_909",
+    "xbench_adapted_904",
+    "wsr1-27f482015f6a",
+    "wsr1-42d1acd7093f",
+    "xbench_adapted_915",
+    "xbench_adapted_916",
+    "xbench_adapted_907",
+    "wsr1-e1e3d8201076",
+    "xbench_adapted_903",
+    "xbench_adapted_901",
+    "xbench_adapted_912",
+    "xbench_adapted_918",
+    "xbench_adapted_910",
+    "wsr1-c8f698c37569",
+    "wsr1-75389f930f79",
+    "xbench_adapted_920",
+    "xbench_adapted_914",
+    "wsr1-6cc4cae71304",
+    "wsr1-df2414332178",
+    "xbench_adapted_919",
+    "xbench_adapted_908",
+    "wsr1-8663cedd8351",
+    "wsr1-9b2821b70725",
+    "wsr1-c63be8ace81a",
+    "wsr1-86e73e694a79",
+    "wsr1-a36abac41aed",
+    "wsr1-0ed55dd9e6a1",
+    "wsr1-ca23d6bc8b03",
+    "wsr1-864b20754530"
+  ],
+  "clusters_count": 8,
+  "unique_worker_skills_used": 6,
+  "worker_skills_used": [
+    "browser_use",
+    "pdf",
+    "pdf-extract",
+    "pdf-extraction",
+    "web-search",
+    "web_search"
+  ],
+  "generated_skills_dir": "training/artifacts/clean_repro_40_high/orchestrator_skills",
+  "generated_skills_manifest": {
+    "decompose-constrained-entity-catalogs/SKILL.md": {
+      "sha256": "b2254b4b131aa38145fd4c8862654bc6df653ef3f40dc23443a90970f2383681",
+      "bytes": 2488,
+      "lines": 24
+    },
+    "decompose-constrained-set-logic/SKILL.md": {
+      "sha256": "836e4ddbe0499bc3c08b2fa8d2ce90450eaf3f51d4727f0841b0ce06d9b45bcc",
+      "bytes": 2646,
+      "lines": 27
+    },
+    "decompose-exhaustive-membership-audit/SKILL.md": {
+      "sha256": "84145b14229cdd5d26eb6444e028fd71ef68c9b7db6b3d231cca4bec059ff978",
+      "bytes": 2820,
+      "lines": 31
+    },
+    "decompose-global-metric-rankings/SKILL.md": {
+      "sha256": "6391f11c1cc424982a377f28b1c5a44a21b115c657d327acd822d4676355c7b7",
+      "bytes": 2566,
+      "lines": 25
+    },
+    "decompose-multi-point-numeric-synthesis/SKILL.md": {
+      "sha256": "477d0598184b867199e2b7e0377aaa912e0258e5789f32b6ba30611563f12214",
+      "bytes": 2781,
+      "lines": 28
+    },
+    "decompose-periodic-event-aggregation/SKILL.md": {
+      "sha256": "18e4e88ea35b6c3dd548ca906ba0a056bcebf615103335ccbd810e86e003a30e",
+      "bytes": 2853,
+      "lines": 29
+    },
+    "decompose-sequential-link-traversal/SKILL.md": {
+      "sha256": "b807df51b2fde1c2ef0ed806a96b22e85cce14968dd98adb6bcec1cc3b57795e",
+      "bytes": 2586,
+      "lines": 25
+    },
+    "decompose-sequential-tenure-tracking/SKILL.md": {
+      "sha256": "6fef4a934d5d98041cd5704ac9576789506235c59cdb7dbff4358fae5f9d7916",
+      "bytes": 2723,
+      "lines": 25
+    },
+    "task-router/SKILL.md": {
+      "sha256": "ff1446a430640cb72bcc172d7637a42d6e5b6fc1eceb76d6c0136d085a63e444",
+      "bytes": 3739,
+      "lines": 61
+    },
+    "workboard/SKILL.md": {
+      "sha256": "010d83bd69662a46716d139481efc2063252ba3e7885cdf300470c6cbe835b6a",
+      "bytes": 1207,
+      "lines": 35
+    }
+  }
+}

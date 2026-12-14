@@ -1,11 +1,11 @@
-"""Entry point for the multi-agent workflow."""
+"""Entry point for the Web2BigTable multi-agent workflow."""
 
 import asyncio
 import os
 import sys
 
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+from orchestrator.llm_config import build_chat_model, build_worker_env
 from orchestrator.orchestrator_agent import OrchestratorAgent
 
 load_dotenv()
@@ -24,23 +24,19 @@ async def main():
             os.remove(WORKBOARD_PATH)
     except Exception:
         pass  # Non-fatal
-    model = ChatOpenAI(
-        model=os.getenv("OPENROUTER_MODEL", "anthropic/claude-sonnet-4.5"),
-        openai_api_key=os.getenv("OPENROUTER_API_KEY"),
-        openai_api_base=os.getenv("OPENROUTER_BASE_URL"),
-        temperature=0,
-    )
-    orchestrator = OrchestratorAgent(model=model)
+
+    model = build_chat_model(role="orchestrator", temperature=0.0)
+    env = build_worker_env(frozen_worker_skills=True)
+    orchestrator = OrchestratorAgent(model=model, env=env)
 
     await orchestrator.start()
-
-    task = input("Enter your task: ")
-    result = await orchestrator.run(task)
-
-    print("\n=== Final Result ===")
-    print(result["output"])
-
-    await orchestrator.close()
+    try:
+        task = input("Enter your task: ")
+        result = await orchestrator.run(task)
+        print("\n=== Final Result ===")
+        print(result["output"])
+    finally:
+        await orchestrator.close()
 
 
 if __name__ == "__main__":

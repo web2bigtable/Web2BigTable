@@ -1,0 +1,131 @@
+{
+  "induction_file": "data/revision/xbench_adapted20.jsonl",
+  "induction_count": 20,
+  "eval_file": "benchmarks/xbench_decoded.json",
+  "eval_count": 100,
+  "max_tfidf_cosine": 0.2415,
+  "mean_max_tfidf_cosine": 0.1134,
+  "per_induction_closest_match": [
+    {
+      "source_id": "909",
+      "closest_eval_id": "114",
+      "max_tfidf_cosine": 0.2415,
+      "char8_jaccard": 0.05
+    },
+    {
+      "source_id": "901",
+      "closest_eval_id": "102",
+      "max_tfidf_cosine": 0.1914,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "916",
+      "closest_eval_id": "101",
+      "max_tfidf_cosine": 0.1643,
+      "char8_jaccard": 0.0051
+    },
+    {
+      "source_id": "920",
+      "closest_eval_id": "190",
+      "max_tfidf_cosine": 0.1592,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "903",
+      "closest_eval_id": "110",
+      "max_tfidf_cosine": 0.1525,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "915",
+      "closest_eval_id": "190",
+      "max_tfidf_cosine": 0.1381,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "905",
+      "closest_eval_id": "118",
+      "max_tfidf_cosine": 0.1349,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "919",
+      "closest_eval_id": "154",
+      "max_tfidf_cosine": 0.13,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "904",
+      "closest_eval_id": "114",
+      "max_tfidf_cosine": 0.1142,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "908",
+      "closest_eval_id": "144",
+      "max_tfidf_cosine": 0.109,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "918",
+      "closest_eval_id": "144",
+      "max_tfidf_cosine": 0.101,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "906",
+      "closest_eval_id": "179",
+      "max_tfidf_cosine": 0.1,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "910",
+      "closest_eval_id": "117",
+      "max_tfidf_cosine": 0.098,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "902",
+      "closest_eval_id": "173",
+      "max_tfidf_cosine": 0.086,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "914",
+      "closest_eval_id": "109",
+      "max_tfidf_cosine": 0.0832,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "913",
+      "closest_eval_id": "131",
+      "max_tfidf_cosine": 0.0827,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "907",
+      "closest_eval_id": "123",
+      "max_tfidf_cosine": 0.0611,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "912",
+      "closest_eval_id": "141",
+      "max_tfidf_cosine": 0.0549,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "917",
+      "closest_eval_id": "157",
+      "max_tfidf_cosine": 0.0408,
+      "char8_jaccard": 0.0
+    },
+    {
+      "source_id": "911",
+      "closest_eval_id": "102",
+      "max_tfidf_cosine": 0.0245,
+      "char8_jaccard": 0.0
+    }
+  ],
+  "skill_verbatim_overlaps": []
+}

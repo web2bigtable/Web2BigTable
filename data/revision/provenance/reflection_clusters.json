@@ -1,0 +1,106 @@
+[
+  {
+    "regime": "wide",
+    "type_name": "sequential-tenure-tracking",
+    "description": "Use this pattern for tasks requiring a chronological list of entities that held a specific office, title, or record over a continuous time range.",
+    "task_ids": [
+      "wsr1-75670f8fb509",
+      "wsr1-8663cedd8351",
+      "wsr1-9b2821b70725",
+      "wsr1-864b20754530",
+      "wsr1-6cc4cae71304"
+    ],
+    "decomposition_pattern": "Partition the [TimeRange] into chronological intervals to identify the unique [Entity] holding a [Position] or [Record] during each interval, applying [Attribute-Filters] if necessary."
+  },
+  {
+    "regime": "wide",
+    "type_name": "periodic-event-aggregation",
+    "description": "Use this pattern for tasks requiring the aggregation of multiple events, nominees, or occurrences that repeat across discrete time intervals like years or seasons.",
+    "task_ids": [
+      "wsr1-bf5bc4384451",
+      "wsr1-27f482015f6a",
+      "wsr1-42d1acd7093f",
+      "wsr1-df2414332178",
+      "wsr1-ca23d6bc8b03"
+    ],
+    "decomposition_pattern": "Partition by [TimePeriod] and [Sub-Category] to aggregate all [Instances] or [Nominees] associated with a recurring [Event-Series] across multiple [Years]."
+  },
+  {
+    "regime": "wide",
+    "type_name": "exhaustive-membership-audit",
+    "description": "Use this pattern for tasks requiring a complete enumeration of all sub-entities within a specific geographic, administrative, or organizational parent body.",
+    "task_ids": [
+      "wsr1-1ded39a4f7ef",
+      "wsr1-228d56386ce5",
+      "wsr1-e1e3d8201076",
+      "wsr1-86e73e694a79"
+    ],
+    "decomposition_pattern": "Partition by [Parent-Entity] or [Spatial-Unit] to perform an exhaustive census of all [Constituent-Members] and their specific [Attributes] at a fixed [Point-In-Time]."
+  },
+  {
+    "regime": "wide",
+    "type_name": "global-metric-rankings",
+    "description": "Use this pattern for tasks requiring the identification of a specific number of entities globally ranked by a primary quantitative metric.",
+    "task_ids": [
+      "wsr1-c8f698c37569",
+      "wsr1-a36abac41aed",
+      "wsr1-0ed55dd9e6a1"
+    ],
+    "decomposition_pattern": "Partition the [Target-List-Size] into numerical brackets to identify [Entities] that exceed a global [Quantitative-Threshold] based on a [Primary-Metric]."
+  },
+  {
+    "regime": "wide",
+    "type_name": "constrained-entity-catalogs",
+    "description": "Use this pattern for tasks requiring a comprehensive catalog of works or products created by specific entities, often filtered by secondary structural attributes.",
+    "task_ids": [
+      "wsr1-3254f2c13356",
+      "wsr1-75389f930f79",
+      "wsr1-c63be8ace81a"
+    ],
+    "decomposition_pattern": "Partition by [Source-Entity] or [Creator] to extract a comprehensive catalog of [Works] or [Models] that satisfy specific [Origin-Constraints]."
+  },
+  {
+    "regime": "deep",
+    "type_name": "sequential-link-traversal",
+    "description": "Decomposing a query into a linear sequence of [Entity] to [Attribute] mappings, where the [Attribute] identified in one step serves as the [Subject] or [Pivot] for the subsequent search hop until the final target is reached.",
+    "task_ids": [
+      "xbench_adapted_917",
+      "xbench_adapted_911",
+      "xbench_adapted_913",
+      "xbench_adapted_902",
+      "xbench_adapted_909",
+      "xbench_adapted_907",
+      "xbench_adapted_903",
+      "xbench_adapted_912",
+      "xbench_adapted_918",
+      "xbench_adapted_914",
+      "xbench_adapted_919",
+      "xbench_adapted_908"
+    ],
+    "decomposition_pattern": "Identify [Initial_Entity] -> Retrieve [Relational_Attribute] as [Next_Entity] -> Repeat [N] times -> Extract [Final_Target_Attribute]."
+  },
+  {
+    "regime": "deep",
+    "type_name": "multi-point-numeric-synthesis",
+    "description": "Extracting multiple [Numerical Data Points] from distinct [Temporal Dimensions], [Financial Reports], or [Comparative Entities] to perform a final [Mathematical Operation] such as [Difference], [Growth Rate], or [Aggregation].",
+    "task_ids": [
+      "xbench_adapted_905",
+      "xbench_adapted_915",
+      "xbench_adapted_916",
+      "xbench_adapted_910",
+      "xbench_adapted_920"
+    ],
+    "decomposition_pattern": "Locate [Source_Document] -> Retrieve [Value_A] at [Point_1] -> Retrieve [Value_B] at [Point_2] -> Apply [Arithmetic_Formula] to [Values]."
+  },
+  {
+    "regime": "deep",
+    "type_name": "constrained-set-logic",
+    "description": "Identifying a [Candidate Set] of entities and applying [Relational Logic], [Set Intersection], or [Extremum Selection] (e.g., maximum, minimum, or unique property) to isolate a specific [Target Entity] from a group.",
+    "task_ids": [
+      "xbench_adapted_906",
+      "xbench_adapted_901",
+      "xbench_adapted_904"
+    ],
+    "decomposition_pattern": "Generate [Set_A] and [Set_B] -> Find [Intersection] OR Filter [Set] by [Unique_Constraint] or [Extremum_Property] -> Retrieve [Target_Attribute]."
+  }
+]

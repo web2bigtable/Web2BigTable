@@ -307,6 +307,93 @@ Web2BigTable/
 
 </details>
 
+## Reproducing Offline Skill Induction & Benchmark Evaluation
+
+All offline skill-induction, frozen evaluation, ablation, open-weight model, statistical significance, and contamination-audit pipelines are unified directly inside this repository.
+
+### 1. Reproducible Offline Skill Induction (`data/revision/` → `orchestrator_skills/`)
+
+`training/induce_skills.py` executes the closed-loop **Run → Verify → Reflect** pipeline strictly from the frozen revision datasets under `data/revision/` (`wideseek_r1_external20.jsonl` and `xbench_adapted20.jsonl`) and emits full SHA-256 provenance manifests (`induction_manifest.json`), trajectories, and verification reports:
+
+```bash
+# Full 40-task (20 WideSeek-R1 + 20 adapted XBench) offline skill induction
+./training/run_induction.sh \
+  --skills-dir training/artifacts/repro_40/orchestrator_skills \
+  --output-dir training/artifacts/repro_40
+
+# Scaling ablation (e.g., 5+5 = 10 tasks, seed 0)
+./training/run_induction.sh --wide-limit 5 --deep-limit 5 --seed 0 \
+  --skills-dir training/artifacts/scale10_s0/orchestrator_skills \
+  --output-dir training/artifacts/scale10_s0
+
+# Wide-only (zero-shot XBench) ablation
+./training/run_induction.sh --wide-limit 20 --deep-limit 0 \
+  --skills-dir training/artifacts/wide_only20/orchestrator_skills \
+  --output-dir training/artifacts/wide_only20
+```
+
+### 2. Frozen Benchmark Evaluation & Ablations
+
+All evaluation scripts enforce read-only frozen skill banks (`FROZEN_WORKER_SKILLS=1`) by default—no verification, reflection, skill creation, or skill updating occurs at test time:
+
+```bash
+# WideSearch (full frozen system, 4 repeats for Avg@4 / Max@4)
+uv run python eval/run_widesearch.py --all --n-repeats 4 --output eval/results/ws_full
+
+# WideSearch ablations
+uv run python eval/run_widesearch.py --all --no-skills --output eval/results/ws_no_skills
+uv run python eval/run_widesearch.py --all --no-workboard --output eval/results/ws_no_workboard
+uv run python eval/run_widesearch.py --all --no-worker-skills --output eval/results/ws_no_worker_skills
+
+# Score WideSearch predictions with official evaluator
+uv run python eval/evaluate_widesearch.py \
+  --predictions eval/results/ws_full/predictions.jsonl \
+  --benchmark-path /path/to/WideSearch
+
+# XBench-DeepSearch
+uv run python eval/run_xbench.py \
+  --dataset /path/to/DeepSearch-2510.csv \
+  --n-repeats 4 --max-workers 5 --output eval/results/xbench_full
+
+# Cross-benchmark zero-shot transfer (DeepWideSearch / GISA)
+uv run python eval/run_generic_benchmark.py \
+  --benchmark-name DeepWideSearch \
+  --dataset /path/to/deepwidesearch.jsonl \
+  --n-repeats 4 --output eval/results/deepwidesearch
+```
+
+### 3. Open-Weight / Self-Hosted Models (vLLM, SGLang, Ollama)
+
+Both offline induction and frozen evaluation accept any OpenAI-compatible server via `--base-url`:
+
+```bash
+uv run python eval/run_widesearch.py --all --n-repeats 4 \
+  --orchestrator-model Qwen/Qwen3-32B \
+  --worker-model Qwen/Qwen3-32B \
+  --base-url http://localhost:8000/v1 \
+  --output eval/results/ws_qwen3
+```
+
+### 4. Contamination Audit & Statistical Significance
+
+```bash
+# Audit lexical overlap between data/revision + orchestrator_skills and an evaluation set
+python3 scripts/audit_contamination.py \
+  --induction data/revision/xbench_adapted20.jsonl \
+  --eval-set /path/to/xbench_decoded.json \
+  --skills-dir orchestrator_skills
+
+# Paired bootstrap significance test with Holm-Bonferroni correction
+python3 eval/stats_and_logs.py significance \
+  --ours eval/results/ws_full/eval_results.json \
+  --baselines eval/results/ws_no_skills/eval_results.json eval/results/ws_no_workboard/eval_results.json \
+  --metric item_f1
+
+# Trajectory audit (timeouts, latency percentiles, worker skill counts & cross-run Jaccard)
+python3 eval/stats_and_logs.py audit-logs \
+  --traj-dirs eval/results/ws_full/trajectories
+```
+
 ## FAQ
 
 | Problem | Solution |

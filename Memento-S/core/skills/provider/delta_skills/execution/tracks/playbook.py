@@ -33,11 +33,33 @@ class PlaybookExecutor(BaseTrackExecutor):
         skill: Skill,
         params: dict[str, Any],
     ) -> tuple[SkillExecutionResult, str]:
-        script_name = params.get("script", "")
+        script_name = str(params.get("script") or params.get("script_name") or "").strip()
+        if script_name.endswith(".py"):
+            script_name = script_name[:-3]
         cli_args = params.get("args", [])
         if isinstance(cli_args, str):
             cli_args = cli_args.split()
+        elif not isinstance(cli_args, list):
+            cli_args = [str(cli_args)] if cli_args else []
         scripts_dir = Path(skill.source_dir) / "scripts"
+
+        # Auto-infer script from common named parameters (e.g., query -> search, url -> fetch)
+        if not script_name:
+            if (params.get("query") or params.get("q")) and (scripts_dir / "search.py").exists():
+                script_name = "search"
+            elif params.get("url") and (scripts_dir / "fetch.py").exists():
+                script_name = "fetch"
+
+        # If model passed named params instead of args=[...], map them cleanly to positional CLI args
+        if not cli_args:
+            if script_name == "search" and (params.get("query") or params.get("q")):
+                cli_args = [str(params.get("query") or params.get("q"))]
+                if params.get("num_results") or params.get("num") or params.get("n"):
+                    cli_args.append(str(params.get("num_results") or params.get("num") or params.get("n")))
+            elif script_name == "fetch" and params.get("url"):
+                cli_args = [str(params.get("url"))]
+                if params.get("max_chars"):
+                    cli_args.append(str(params.get("max_chars")))
 
         if not script_name:
             if skill.entry_script:

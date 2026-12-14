@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -71,6 +72,10 @@ class SkillResolver:
         if "local" not in skip_stages:
             skill, source = await _to_thread(self._search_local, query, query_for_search)
 
+        frozen = str(os.getenv("FROZEN_WORKER_SKILLS", "")).strip().lower() in {"1", "true", "yes", "on"}
+        if frozen:
+            skip_stages = set(skip_stages) | {"llm"}
+
         if not skill and "llm" not in skip_stages:
             name = task_name or await self._generate_task_name(query)
             logger.info("Creating skill '%s' via LLM...", name)
@@ -84,7 +89,7 @@ class SkillResolver:
             result.execution_result, result.generated_code = await self.executor.execute(
                 skill, query=query, params=params,
             )
-            if result.execution_result and result.execution_result.success and source != "local":
+            if (not frozen) and result.execution_result and result.execution_result.success and source != "local":
                 try:
                     self.library.add_skill(skill)
                     logger.info("Hot-loaded skill '%s' (source=%s) into library", skill.name, source)

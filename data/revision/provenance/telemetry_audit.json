@@ -1,0 +1,44 @@
+{
+  "audits": [
+    {
+      "dir": "training/artifacts/clean_repro_40_high/trajectories",
+      "worker_trajectories": 222,
+      "llm_calls": 3774,
+      "prompt_tokens": 166971172,
+      "completion_tokens": 2924144,
+      "cached_tokens": 136655908,
+      "llm_timeout_count": 2,
+      "llm_timeout_rate": 0.0005,
+      "llm_latency_p50_p95_p99": [
+        2.431,
+        23.623,
+        63.001
+      ],
+      "total_tool_calls": 2891,
+      "tool_timeout_count": 20,
+      "tool_timeout_rate": 0.0069,
+      "tool_latency_p50_p95_p99": [
+        1.288,
+        11.452,
+        20.481
+      ],
+      "self_repair_triggers": 0,
+      "unique_worker_skills_count": 6,
+      "mean_skills_per_worker": 0.757,
+      "worker_latency_p50_p95_p99": [
+        167.575,
+        272.709,
+        332.27
+      ],
+      "unique_worker_skills": [
+        "browser_use",
+        "pdf",
+        "pdf-extract",
+        "pdf-extraction",
+        "web-search",
+        "web_search"
+      ]
+    }
+  ],
+  "cross_run_worker_skill_jaccard": []
+}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import fcntl
 import mimetypes
 import os
 import re
@@ -327,13 +328,50 @@ async def read_skill_tool(skill_name: str) -> str:
 
 
 
+def compact_workboard_view(content: str, max_chars: int = 6000) -> str:
+    """Return a token-efficient view of the workboard when peer slots grow large.
+
+    Keeps full Task Checklist, Shared Context, and all <tN_status> tags, while
+    summarizing large <tN_result> slots (header + row count + first 3 / last 2 rows).
+    Workers can always read any specific slot in full via read_workboard(tag="tN_result").
+    """
+    if len(content) <= max_chars:
+        return content
+
+    def _summarize_slot(match: re.Match) -> str:
+        open_tag, body, close_tag = match.group(1), match.group(2).strip(), match.group(3)
+        if len(body) <= 700:
+            return match.group(0)
+        lines = [ln for ln in body.splitlines() if ln.strip()]
+        if len(lines) <= 8:
+            return (
+                f"{open_tag}\n"
+                f"{body[:700]}\n"
+                "... [compacted; use read_workboard(tag=...) for full slot]\n"
+                f"{close_tag}"
+            )
+        head = "\n".join(lines[:5])
+        tail = "\n".join(lines[-2:])
+        omitted = len(lines) - 7
+        tag_name = open_tag[1:-1]
+        return (
+            f"{open_tag}\n{head}\n"
+            f"... ({omitted} intermediate lines omitted; total {len(lines)} lines — "
+            f'call read_workboard(tag="{tag_name}") for full content) ...\n'
+            f"{tail}\n{close_tag}"
+        )
+
+    return re.sub(r"(<t\d+_result>)(.*?)(</t\d+_result>)", _summarize_slot, content, flags=re.DOTALL)
+
+
 async def read_workboard_tool(tag: str = "") -> str:
     """Read the shared workboard, optionally filtering by tag."""
     if _workboard_path is None or not _workboard_path.exists():
         return "(no workboard exists)"
     content = await asyncio.to_thread(_workboard_path.read_text, "utf-8")
     if not tag:
-        return content
+        max_chars = int(os.getenv("WEB2BIGTABLE_WORKBOARD_COMPACT_CHARS", "6000"))
+        return compact_workboard_view(content, max_chars=max_chars)
     pattern = re.compile(
         rf"<{re.escape(tag)}>(.*?)</{re.escape(tag)}>", re.DOTALL
     )
@@ -344,13 +382,12 @@ async def read_workboard_tool(tag: str = "") -> str:
 
 
 async def edit_workboard_tool(tag: str, content: str) -> str:
-    """Replace the content inside <tag>...</tag> on the shared workboard."""
+    """Replace the content inside <tag>...</tag> on the shared workboard (file-lock protected)."""
     if _workboard_path is None:
         return "edit_workboard ERR: workboard not configured"
     if not _workboard_path.exists():
         return "edit_workboard ERR: workboard file does not exist"
 
-    # Validate: reject content that looks like the full workboard template
     other_tag_pattern = re.compile(r"<t\d+_(result|status)>")
     other_tag_count = len(other_tag_pattern.findall(content))
     if other_tag_count >= 2:
@@ -362,15 +399,26 @@ async def edit_workboard_tool(tag: str, content: str) -> str:
         )
 
     def _run() -> str:
-        board = _workboard_path.read_text(encoding="utf-8")  # type: ignore[union-attr]
-        pattern = re.compile(
-            rf"(<{re.escape(tag)}>)(.*?)(</{re.escape(tag)}>)", re.DOTALL
-        )
-        new_board, n = pattern.subn(rf"\g<1>\n{content}\n\g<3>", board, count=1)
-        if n == 0:
-            return f"edit_workboard ERR: tag '{tag}' not found in workboard"
-        _workboard_path.write_text(new_board, encoding="utf-8")  # type: ignore[union-attr]
-        return f"edit_workboard OK: tag '{tag}' updated"
+        lock_path = _workboard_path.with_suffix(".lock")  # type: ignore[union-attr]
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(lock_path, "a+") as lf:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+            try:
+                board = _workboard_path.read_text(encoding="utf-8")  # type: ignore[union-attr]
+                pattern = re.compile(
+                    rf"(<{re.escape(tag)}>)(.*?)(</{re.escape(tag)}>)", re.DOTALL
+                )
+                new_board, n = pattern.subn(
+                    lambda m: f"{m.group(1)}\n{content}\n{m.group(3)}",
+                    board,
+                    count=1,
+                )
+                if n == 0:
+                    return f"edit_workboard ERR: tag '{tag}' not found in workboard"
+                _workboard_path.write_text(new_board, encoding="utf-8")  # type: ignore[union-attr]
+                return f"edit_workboard OK: tag '{tag}' updated"
+            finally:
+                fcntl.flock(lf, fcntl.LOCK_UN)
 
     return await asyncio.to_thread(_run)
 
@@ -385,6 +433,8 @@ async def route_skill_tool(query: str) -> str:
         context = _skill_manager.get_matched_skills_context(query)
         if context:
             return context
+        if str(os.getenv("FROZEN_WORKER_SKILLS", "")).strip().lower() in {"1", "true", "yes", "on"}:
+            return "No matching frozen skills found for this query."
         return "No matching skills found for this query. Consider using `skill-creator` to build one."
     except Exception as exc:
         return f"route_skill ERR: {type(exc).__name__}: {exc}"

@@ -14,3 +14,15 @@ Memento-S/workspace/.workboard.lock
 
 # Local manuscript and revision materials
 docs/
+
+# Evaluation & induction runtime outputs
+eval/results/
+training/artifacts/
+logs/stderr.log
+logs/orchestrator.log
+Memento-S/workspace/skills/web-search/*.md
+Memento-S/workspace/skills/web-search/*.txt
+Memento-S/workspace/skills/web-search/*.html
+!Memento-S/workspace/skills/web-search/SKILL.md
+eval_runs/
+.agent/

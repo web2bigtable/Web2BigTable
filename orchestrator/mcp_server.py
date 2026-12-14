@@ -68,10 +68,26 @@ class _StderrProxyStdout:
 
 sys.stdout = _StderrProxyStdout(_real_stdout_buffer, sys.stderr)
 
-# Bridge OPENROUTER env vars to new Memento-S LLM_* vars
-if os.getenv("OPENROUTER_API_KEY") and not os.getenv("LLM_API"):
-    os.environ["LLM_API"] = "openrouter"
-    os.environ["LLM_MODEL"] = os.getenv("OPENROUTER_MODEL", "anthropic/claude-sonnet-4.5")
+# Bridge LLM / OPENROUTER env vars cleanly for both OpenRouter and OpenAI-compatible open-weight servers
+if not os.getenv("LLM_API"):
+    if os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL"):
+        _base = os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL") or ""
+        os.environ["LLM_API"] = "openrouter" if "openrouter.ai" in _base.lower() else "openai"
+    elif os.getenv("OPENROUTER_API_KEY"):
+        os.environ["LLM_API"] = "openrouter"
+    elif os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"):
+        os.environ["LLM_API"] = "openai"
+
+if not os.getenv("LLM_MODEL"):
+    os.environ["LLM_MODEL"] = (
+        os.getenv("WORKER_MODEL")
+        or os.getenv("OPENROUTER_MODEL")
+        or "google/gemini-3-flash-preview"
+    )
+if not os.getenv("LLM_API_KEY") and os.getenv("OPENAI_API_KEY"):
+    os.environ["LLM_API_KEY"] = os.environ["OPENAI_API_KEY"]
+if not os.getenv("LLM_BASE_URL") and os.getenv("OPENAI_BASE_URL"):
+    os.environ["LLM_BASE_URL"] = os.environ["OPENAI_BASE_URL"]
 
 # Set up imports from Memento-S directory
 _MEMENTO_S_DIR = str(Path(__file__).resolve().parent.parent / "Memento-S")
@@ -133,10 +149,15 @@ def _create_worker_agent(workspace: Path) -> MementoSAgent:
 
     If the shared context is available, we inject its components
     into the agent to avoid redundant heavy initialization.
+
+    Set DISABLE_WORKER_SKILLS=1 to create a bare worker without skill library,
+    cloud catalog, or semantic skill routing.
+    Set FROZEN_WORKER_SKILLS=1 for read-only evaluation mode (workers may
+    retrieve and execute existing skills, but cannot create or mutate them).
     """
+    disable_skills = _env_truthy("DISABLE_WORKER_SKILLS")
     ctx = _get_shared_app_context()
-    if ctx is None:
-        # Fallback: let the agent do its own init
+    if ctx is None or disable_skills:
         return MementoSAgent(workspace=workspace)
 
     from core.llm import LLM
@@ -164,8 +185,17 @@ def _create_worker_agent(workspace: Path) -> MementoSAgent:
 
 
 WORKSPACE_DIR = (Path(_MEMENTO_S_DIR) / "workspace").resolve()
-WORKBOARD_PATH = WORKSPACE_DIR / ".workboard.md"
-ORCHESTRATOR_SKILLS_DIR = (Path(__file__).resolve().parent.parent / "orchestrator_skills").resolve()
+WORKBOARD_PATH = (
+    Path(os.getenv("WEB2BIGTABLE_WORKBOARD_PATH")).resolve()
+    if os.getenv("WEB2BIGTABLE_WORKBOARD_PATH")
+    else (WORKSPACE_DIR / ".workboard.md")
+)
+WORKBOARD_PATH.parent.mkdir(parents=True, exist_ok=True)
+ORCHESTRATOR_SKILLS_DIR = (
+    Path(os.getenv("ORCHESTRATOR_SKILLS_DIR")).resolve()
+    if os.getenv("ORCHESTRATOR_SKILLS_DIR")
+    else (Path(__file__).resolve().parent.parent / "orchestrator_skills").resolve()
+)
 
 
 _ORCHESTRATOR_LOG = (Path(__file__).resolve().parent.parent / "logs" / "orchestrator.log").resolve()
@@ -292,6 +322,15 @@ def _resolve_orchestrator_skill_dir(skill_name: str | None) -> Path | None:
         return None
     if candidate.exists() and candidate.is_dir():
         return candidate
+    # Fallback: allow omitting the "decompose-" prefix
+    if not clean.startswith("decompose-"):
+        alt = (ORCHESTRATOR_SKILLS_DIR / f"decompose-{clean}").resolve()
+        try:
+            alt.relative_to(ORCHESTRATOR_SKILLS_DIR)
+            if alt.exists() and alt.is_dir():
+                return alt
+        except ValueError:
+            pass
     return None
 
 
@@ -433,7 +472,7 @@ def _trajectory_event(event: str, **fields: Any) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 TRAJECTORY_LOG_DIR = Path(os.getenv(
     "TRAJECTORY_LOG_DIR",
-    str(Path(__file__).resolve().parent.parent / "logs"),
+    str(Path(os.getenv("WEB2BIGTABLE_LOGS_DIR")).resolve() if os.getenv("WEB2BIGTABLE_LOGS_DIR") else (Path(__file__).resolve().parent.parent / "logs")),
 ))
 _TRAJECTORY_FILE_LOCK = threading.Lock()
 
@@ -552,10 +591,22 @@ def _print_trajectory(idx: int, events: list[dict]) -> None:
 @mcp.tool(description=EXECUTE_SUBTASKS_DESCRIPTION)
 async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
     """Execute subtasks in parallel on Memento-S agent workers."""
+    disable_skills = _env_truthy("DISABLE_WORKER_SKILLS")
+    frozen_skills = _env_truthy("FROZEN_WORKER_SKILLS")
+    if _env_truthy("DISABLE_WORKBOARD"):
+        workboard = ""
+    flags = []
+    if disable_skills:
+        flags.append("worker_skills=DISABLED")
+    elif frozen_skills:
+        flags.append("worker_skills=FROZEN")
+    if _env_truthy("DISABLE_WORKBOARD"):
+        flags.append("workboard=DISABLED")
+    flag_str = f" ({', '.join(flags)})" if flags else ""
     try:
         _stderr_print(f"\n{'=' * 80}")
         _stderr_print(
-            f"[MementoSWorkerPool] execute_subtasks called with {len(subtasks)} subtask(s)"
+            f"[MementoSWorkerPool] execute_subtasks called with {len(subtasks)} subtask(s){flag_str}"
         )
         _stderr_print(f"{'=' * 80}")
         for i, st in enumerate(subtasks):
@@ -609,6 +660,9 @@ async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
                         execution_text = worker_input
                         board_content = _workboard_read()
                         if board_content and board_content != "(no workboard exists)":
+                            from core.tools.builtins import compact_workboard_view
+                            max_wb = int(os.getenv("WEB2BIGTABLE_WORKBOARD_COMPACT_CHARS", "6000"))
+                            board_content = compact_workboard_view(board_content, max_chars=max_wb)
                             record("workboard_snapshot_read", bytes=len(board_content.encode("utf-8")))
                             tag_prefix = f"{subtask_id}_"
                             execution_text = (
@@ -621,10 +675,12 @@ async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
                                 f"**IMPORTANT**: When calling `edit_workboard(\"{tag_prefix}result\", content)`, "
                                 "the `content` must be ONLY your data rows (e.g. a markdown table). "
                                 "Do NOT include the full workboard template, other workers' tags, or section headers.\n\n"
-                                "## Skill Discovery — IMPORTANT\n"
-                                "Use `route_skill(\"your sub-task description\")` to find the best skill for this task.\n"
-                                "Then use `read_skill(\"skill-name\")` to learn how to use it.\n"
-                                "Do NOT guess skill names or import paths — always route first.\n\n"
+                                + ("" if disable_skills else (
+                                    "## Skill Discovery — IMPORTANT\n"
+                                    "Use `route_skill(\"your sub-task description\")` to find the best skill for this task.\n"
+                                    "Then use `read_skill(\"skill-name\")` to learn how to use it.\n"
+                                    "Do NOT guess skill names or import paths — always route first.\n\n"
+                                )) +
                                 "## Execution Strategy (follow this order)\n"
                                 "Step 1 — PLAN: List every sub-category mentioned in your subtask as a checklist.\n"
                                 "Step 2 — SEARCH EACH ONE: For each sub-category, do a separate search query. "
@@ -635,7 +691,8 @@ async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
                                 "- You MUST write results to workboard using `edit_workboard` — your text reply is NOT delivered.\n"
                                 "- You have a MAXIMUM of 30 tool calls. Write to workboard BEFORE you run out.\n"
                                 "- NEVER repeat the same search/fetch more than twice. If it fails, skip that item and move on.\n"
-                                "- Incomplete results written to workboard are BETTER than perfect results that never get written.\n\n"
+                                "- Incomplete results written to workboard are BETTER than perfect results that never get written.\n"
+                                "- Once `edit_workboard` succeeds with your findings, IMMEDIATELY finish with a concise 1-2 sentence `<memento_s_final>` confirmation — do NOT repeat the full table or over-think after writing to the workboard.\n\n"
                                 f"```markdown\n{board_content}\n```"
                             )
                         record("worker_prompt_built", subtask_id=subtask_id, prompt_preview=execution_text[:500])
@@ -645,19 +702,59 @@ async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
                         configure_workboard(WORKBOARD_PATH)
                         session_id = generate_session_id()
 
-                        record("worker_agent_invoke_start", subtask_id=subtask_id)
-                        result = await agent.reply(session_id, execution_text)
-                        result = result.strip()
-                        record("worker_agent_invoke_end", subtask_id=subtask_id, result_preview=result[:500])
+                        worker_timeout = float(os.getenv("WORKER_TIMEOUT_SECONDS", "270"))
+                        record("worker_agent_invoke_start", subtask_id=subtask_id, worker_timeout=worker_timeout)
+                        worker_timed_out = False
+                        try:
+                            result = await asyncio.wait_for(
+                                agent.reply(session_id, execution_text),
+                                timeout=worker_timeout,
+                            )
+                            result = result.strip()
+                        except asyncio.TimeoutError:
+                            worker_timed_out = True
+                            result = (
+                                f"[worker_timeout after {int(worker_timeout)}s; "
+                                "partial results (if any) are preserved on the workboard]"
+                            )
+                            record("worker_timeout", subtask_id=subtask_id, timeout_seconds=worker_timeout)
+                        record("worker_agent_invoke_end", subtask_id=subtask_id, result_preview=result[:500], timed_out=worker_timed_out)
 
+                        # Merge fine-grained telemetry (tool durations/timeouts + LLM latency/tokens)
+                        raw_telemetry = list(getattr(agent, "telemetry", []) or [])
+                        tool_metrics_by_id = {
+                            m["tool_call_id"]: m
+                            for m in raw_telemetry
+                            if m.get("event") == "tool_call_metrics" and m.get("tool_call_id")
+                        }
                         # Extract tool_call events from session for trajectory/webpages
                         tc_events = _extract_tool_call_events(
                             agent.session_manager, session_id, idx, subtask_id,
                         )
-                        for ev in tc_events:
+                        # Attach matching duration / timeout metadata to tool_call_end events
+                        metric_list = [m for m in raw_telemetry if m.get("event") == "tool_call_metrics"]
+                        for ev_i, ev in enumerate(tc_events):
+                            m_info = metric_list[ev_i] if ev_i < len(metric_list) else None
+                            if m_info:
+                                ev["duration_seconds"] = m_info.get("duration_seconds")
+                                ev["timed_out"] = m_info.get("timed_out", False)
+                                if m_info.get("error"):
+                                    ev["error"] = m_info["error"]
                             trajectory.append(ev)
                             if live_traj_path is not None:
                                 _append_live_trajectory_event(live_traj_path, ev)
+                        # Also record per-LLM-step telemetry events
+                        for m in raw_telemetry:
+                            if m.get("event") != "tool_call_metrics":
+                                tev = _trajectory_event(
+                                    m["event"],
+                                    worker_index=idx,
+                                    subtask_id=subtask_id,
+                                    **{k: v for k, v in m.items() if k != "event"},
+                                )
+                                trajectory.append(tev)
+                                if live_traj_path is not None:
+                                    _append_live_trajectory_event(live_traj_path, tev)
 
                     elapsed = round(time.perf_counter() - start_time, 2)
                     logger.info(
@@ -692,7 +789,8 @@ async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
                 except Exception as e:
                     elapsed = round(time.perf_counter() - start_time, 2)
                     record("worker_attempt_error", attempt=attempt + 1, error=f"{type(e).__name__}: {e}")
-                    if attempt < max_retries - 1:
+                    worker_timeout = float(os.getenv("WORKER_TIMEOUT_SECONDS", "270"))
+                    if attempt < max_retries - 1 and elapsed < worker_timeout * 0.55:
                         logger.info(
                             f"[MementoSWorkerPool] Subtask [{idx}] attempt {attempt + 1}/{max_retries} "
                             f"failed after {elapsed}s: {type(e).__name__}: {str(e)[:200]}"

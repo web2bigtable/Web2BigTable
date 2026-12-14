@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 import json
+import os
+import time
 from typing import Any, AsyncGenerator
 
+import litellm
 from litellm import acompletion
+
+litellm.suppress_debug_info = True
 from litellm.types.utils import ModelResponse
 
 from core.config import g_settings
@@ -27,7 +32,7 @@ def _build_model_string(provider: str, model_name: str) -> str:
             else model_name
         )
     if provider == "openai":
-        return f"openai/{model_name}" if "/" not in model_name else model_name
+        return f"openai/{model_name}" if not model_name.startswith("openai/") else model_name
     if provider in ("ollama", "vllm", "sglang", "together_ai"):
         return f"{provider}/{model_name}"
     return model_name if "/" in model_name else f"{provider}/{model_name}"
@@ -72,6 +77,25 @@ def _build_completion_kwargs(
     extra_body: dict[str, Any] = {}
     if "sglang" in model.lower():
         extra_body["thinking"] = False
+    effort_preview = (
+        os.getenv("LLM_REASONING_EFFORT")
+        or os.getenv("WORKER_REASONING_EFFORT")
+        or os.getenv("REASONING_EFFORT")
+        or "high"
+    ).strip().lower()
+    if "qwen3" in model.lower() and effort_preview in {"none", "off", "disabled"}:
+        extra_body["chat_template_kwargs"] = {"enable_thinking": False}
+    effort = (
+        os.getenv("LLM_REASONING_EFFORT")
+        or os.getenv("WORKER_REASONING_EFFORT")
+        or os.getenv("REASONING_EFFORT")
+        or "high"
+    ).strip().lower()
+    if effort and effort not in {"none", "off", "disabled"}:
+        if "openrouter" in model.lower():
+            extra_body["reasoning"] = {"effort": effort}
+        elif not base_url or "openai.com" in base_url:
+            kwargs["reasoning_effort"] = effort
     if extra_body:
         kwargs["extra_body"] = extra_body
 
@@ -157,12 +181,14 @@ class LLM:
             effective_model, full_messages, tools=tools, **kwargs
         )
 
+        t0 = time.perf_counter()
         try:
             raw_response: ModelResponse = await acompletion(**completion_kwargs)  # type: ignore[assignment]
         except Exception as exc:
             error_msg = f"LLM Request Failed [{effective_model}]: {exc}"
             logger.error(error_msg)
             raise RuntimeError(error_msg) from exc
+        latency = round(time.perf_counter() - t0, 3)
 
         content: str | None = None
         tool_calls: list[ToolCall] = []
@@ -174,7 +200,26 @@ class LLM:
             if hasattr(message, "tool_calls") and message.tool_calls:
                 tool_calls = _parse_tool_calls(message.tool_calls)
 
-        return LLMResponse(content=content, tool_calls=tool_calls, raw=raw_response)
+        prompt_toks = 0
+        comp_toks = 0
+        cached_toks = 0
+        usage = getattr(raw_response, "usage", None)
+        if usage is not None:
+            prompt_toks = int(getattr(usage, "prompt_tokens", 0) or 0)
+            comp_toks = int(getattr(usage, "completion_tokens", 0) or 0)
+            details = getattr(usage, "prompt_tokens_details", None)
+            if details is not None:
+                cached_toks = int(getattr(details, "cached_tokens", 0) or 0)
+
+        return LLMResponse(
+            content=content,
+            tool_calls=tool_calls,
+            raw=raw_response,
+            prompt_tokens=prompt_toks,
+            completion_tokens=comp_toks,
+            cached_tokens=cached_toks,
+            latency_seconds=latency,
+        )
 
 
     async def chat_stream(

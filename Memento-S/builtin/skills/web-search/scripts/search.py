@@ -134,15 +134,25 @@ def google_search(query: str, num_results: int = 10) -> list[dict]:
 
 
 if __name__ == "__main__":
+    import argparse
     import json
     import sys
 
-    if len(sys.argv) < 2:
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("pos_query", nargs="?", default=None)
+    ap.add_argument("pos_num", nargs="?", default=None)
+    ap.add_argument("--query", "-q", dest="opt_query", default=None)
+    ap.add_argument("--num_results", "--num", "-n", dest="opt_num", default=None)
+    known, _ = ap.parse_known_args()
+    query = known.opt_query or known.pos_query
+    if not query:
         print("Usage: search.py <query> [num_results]")
         sys.exit(1)
-
-    query = sys.argv[1]
-    num_results = int(sys.argv[2]) if len(sys.argv) > 2 else 10
+    raw_num = known.opt_num or known.pos_num
+    try:
+        num_results = int(raw_num) if raw_num is not None else 10
+    except Exception:
+        num_results = 10
 
     results = google_search(query, num_results)
     print(json.dumps(results, indent=2))

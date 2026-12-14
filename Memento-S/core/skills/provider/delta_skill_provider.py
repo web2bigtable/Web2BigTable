@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -49,8 +50,10 @@ class DeltaSkillsProvider(SkillProvider):
                 execute=False,
             )
 
+            frozen = str(os.getenv("FROZEN_WORKER_SKILLS", "")).strip().lower() in {"1", "true", "yes", "on"}
             if (
-                result.skill
+                not frozen
+                and result.skill
                 and result.source == "local"
                 and not self._skill_name_matches(result.skill.name, name)
             ):
@@ -70,7 +73,7 @@ class DeltaSkillsProvider(SkillProvider):
                 logger.info("discover_skill: '%s' not found via any channel", name)
                 return None
 
-            if result.source != "local":
+            if (not frozen) and result.source != "local":
                 try:
                     self._library.add_skill(result.skill)
                     logger.info(

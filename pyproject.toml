@@ -24,6 +24,7 @@ dependencies = [
     "requests",
     "pydantic",
     "pydantic-settings",
+    "torch>=2.5.0",
     "sentence-transformers",
     "chromadb",
     "rank-bm25",
@@ -37,7 +38,6 @@ dependencies = [
 
 [tool.uv]
 required-environments = [
-    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
     "sys_platform == 'darwin' and platform_machine == 'arm64'",
     "sys_platform == 'linux'",
 ]

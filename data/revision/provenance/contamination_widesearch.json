@@ -1,0 +1,572 @@
+{
+  "induction_file": "data/revision/wideseek_r1_external20.jsonl",
+  "induction_count": 20,
+  "eval_file": "benchmarks/widesearch.jsonl",
+  "eval_count": 200,
+  "max_tfidf_cosine": 0.5195,
+  "mean_max_tfidf_cosine": 0.405,
+  "per_induction_closest_match": [
+    {
+      "source_id": "wsr1-df2414332178",
+      "closest_eval_id": "ws_en_039",
+      "max_tfidf_cosine": 0.5195,
+      "char8_jaccard": 0.0691
+    },
+    {
+      "source_id": "wsr1-228d56386ce5",
+      "closest_eval_id": "ws_en_083",
+      "max_tfidf_cosine": 0.4715,
+      "char8_jaccard": 0.0528
+    },
+    {
+      "source_id": "wsr1-c8f698c37569",
+      "closest_eval_id": "ws_en_060",
+      "max_tfidf_cosine": 0.4677,
+      "char8_jaccard": 0.0745
+    },
+    {
+      "source_id": "wsr1-86e73e694a79",
+      "closest_eval_id": "ws_en_087",
+      "max_tfidf_cosine": 0.4552,
+      "char8_jaccard": 0.0726
+    },
+    {
+      "source_id": "wsr1-1ded39a4f7ef",
+      "closest_eval_id": "ws_en_074",
+      "max_tfidf_cosine": 0.4417,
+      "char8_jaccard": 0.0667
+    },
+    {
+      "source_id": "wsr1-864b20754530",
+      "closest_eval_id": "ws_en_012",
+      "max_tfidf_cosine": 0.4339,
+      "char8_jaccard": 0.0444
+    },
+    {
+      "source_id": "wsr1-3254f2c13356",
+      "closest_eval_id": "ws_en_085",
+      "max_tfidf_cosine": 0.4223,
+      "char8_jaccard": 0.0398
+    },
+    {
+      "source_id": "wsr1-75670f8fb509",
+      "closest_eval_id": "ws_en_012",
+      "max_tfidf_cosine": 0.4208,
+      "char8_jaccard": 0.0324
+    },
+    {
+      "source_id": "wsr1-ca23d6bc8b03",
+      "closest_eval_id": "ws_en_016",
+      "max_tfidf_cosine": 0.4203,
+      "char8_jaccard": 0.0554
+    },
+    {
+      "source_id": "wsr1-42d1acd7093f",
+      "closest_eval_id": "ws_en_016",
+      "max_tfidf_cosine": 0.4117,
+      "char8_jaccard": 0.0516
+    },
+    {
+      "source_id": "wsr1-9b2821b70725",
+      "closest_eval_id": "ws_en_083",
+      "max_tfidf_cosine": 0.4114,
+      "char8_jaccard": 0.0517
+    },
+    {
+      "source_id": "wsr1-6cc4cae71304",
+      "closest_eval_id": "ws_en_041",
+      "max_tfidf_cosine": 0.3996,
+      "char8_jaccard": 0.0482
+    },
+    {
+      "source_id": "wsr1-0ed55dd9e6a1",
+      "closest_eval_id": "ws_en_012",
+      "max_tfidf_cosine": 0.3972,
+      "char8_jaccard": 0.0456
+    },
+    {
+      "source_id": "wsr1-bf5bc4384451",
+      "closest_eval_id": "ws_en_006",
+      "max_tfidf_cosine": 0.3915,
+      "char8_jaccard": 0.061
+    },
+    {
+      "source_id": "wsr1-27f482015f6a",
+      "closest_eval_id": "ws_en_068",
+      "max_tfidf_cosine": 0.3809,
+      "char8_jaccard": 0.0605
+    },
+    {
+      "source_id": "wsr1-8663cedd8351",
+      "closest_eval_id": "ws_en_016",
+      "max_tfidf_cosine": 0.3708,
+      "char8_jaccard": 0.038
+    },
+    {
+      "source_id": "wsr1-e1e3d8201076",
+      "closest_eval_id": "ws_en_083",
+      "max_tfidf_cosine": 0.3588,
+      "char8_jaccard": 0.0544
+    },
+    {
+      "source_id": "wsr1-75389f930f79",
+      "closest_eval_id": "ws_en_016",
+      "max_tfidf_cosine": 0.3583,
+      "char8_jaccard": 0.0426
+    },
+    {
+      "source_id": "wsr1-a36abac41aed",
+      "closest_eval_id": "ws_en_016",
+      "max_tfidf_cosine": 0.286,
+      "char8_jaccard": 0.0382
+    },
+    {
+      "source_id": "wsr1-c63be8ace81a",
+      "closest_eval_id": "ws_en_015",
+      "max_tfidf_cosine": 0.2802,
+      "char8_jaccard": 0.0497
+    }
+  ],
+  "skill_verbatim_overlaps": [
+    {
+      "skill_file": "decompose-constrained-entity-catalogs/SKILL.md",
+      "eval_id": "ws_en_025",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "eacomprehens"
+      ]
+    },
+    {
+      "skill_file": "decompose-constrained-entity-catalogs/SKILL.md",
+      "eval_id": "ws_en_038",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "ecifications",
+        "pecification",
+        "specificatio"
+      ]
+    },
+    {
+      "skill_file": "decompose-constrained-entity-catalogs/SKILL.md",
+      "eval_id": "ws_en_066",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "ecifications",
+        "ificationsfo",
+        "pecification"
+      ]
+    },
+    {
+      "skill_file": "decompose-constrained-entity-catalogs/SKILL.md",
+      "eval_id": "ws_en_085",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "erepossible.",
+        "herepossible",
+        "wherepossibl"
+      ]
+    },
+    {
+      "skill_file": "decompose-constrained-entity-catalogs/SKILL.md",
+      "eval_id": "ws_en_099",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "eacomprehens"
+      ]
+    },
+    {
+      "skill_file": "decompose-exhaustive-membership-audit/SKILL.md",
+      "eval_id": "ws_en_010",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "administrati",
+        "dministrativ",
+        "ministrative"
+      ]
+    },
+    {
+      "skill_file": "decompose-exhaustive-membership-audit/SKILL.md",
+      "eval_id": "ws_en_029",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "completelist",
+        "mpletelistof",
+        "ompletelisto"
+      ]
+    },
+    {
+      "skill_file": "decompose-exhaustive-membership-audit/SKILL.md",
+      "eval_id": "ws_en_047",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "administrati",
+        "dministrativ",
+        "ministrative"
+      ]
+    },
+    {
+      "skill_file": "decompose-exhaustive-membership-audit/SKILL.md",
+      "eval_id": "ws_en_065",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "alpopulation",
+        "otalpopulati",
+        "talpopulatio"
+      ]
+    },
+    {
+      "skill_file": "decompose-exhaustive-membership-audit/SKILL.md",
+      "eval_id": "ws_en_087",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "alpopulation",
+        "otalpopulati",
+        "talpopulatio"
+      ]
+    },
+    {
+      "skill_file": "decompose-exhaustive-membership-audit/SKILL.md",
+      "eval_id": "ws_en_100",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "completelist",
+        "mpletelistof",
+        "ompletelisto"
+      ]
+    },
+    {
+      "skill_file": "decompose-global-metric-rankings/SKILL.md",
+      "eval_id": "ws_en_007",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "acrossdiffer",
+        "crossdiffere",
+        "ossdifferent"
+      ]
+    },
+    {
+      "skill_file": "decompose-global-metric-rankings/SKILL.md",
+      "eval_id": "ws_en_053",
+      "shared_char12_ngrams": 6,
+      "sample_overlap": [
+        "acrossdiffer",
+        "crossdiffere",
+        "dacrossdiffe"
+      ]
+    },
+    {
+      "skill_file": "decompose-multi-point-numeric-synthesis/SKILL.md",
+      "eval_id": "ws_en_041",
+      "shared_char12_ngrams": 7,
+      "sample_overlap": [
+        "distinguishb",
+        "guishbetween",
+        "inguishbetwe"
+      ]
+    },
+    {
+      "skill_file": "decompose-multi-point-numeric-synthesis/SKILL.md",
+      "eval_id": "ws_en_079",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "(ifapplicabl",
+        "fapplicable)",
+        "ifapplicable"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_004",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "iththespecif",
+        "ththespecifi",
+        "withthespeci"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_006",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "chronologica",
+        "hronological",
+        "onologicalor"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_007",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "acrossdiffer",
+        "crossdiffere",
+        "ossdifferent"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_025",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "omprehensive"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_029",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "iththespecif",
+        "ththespecifi",
+        "withthespeci"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_053",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "acrossdiffer",
+        "crossdiffere",
+        "ossdifferent"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_076",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "istthespecif",
+        "listthespeci",
+        "stthespecifi"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_077",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "estartandend",
+        "ethestartand",
+        "hestartanden"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_086",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "andthespecif",
+        "dthespecific",
+        "ndthespecifi"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_088",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "chronologica",
+        "hronological",
+        "onologicalor"
+      ]
+    },
+    {
+      "skill_file": "decompose-periodic-event-aggregation/SKILL.md",
+      "eval_id": "ws_en_099",
+      "shared_char12_ngrams": 8,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "ehensivelist"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_003",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        ",includingth",
+        "achievements",
+        "includingthe"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_006",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        ",includingth",
+        "chronologica",
+        "hronological"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_025",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "mprehensive,"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_026",
+      "shared_char12_ngrams": 6,
+      "sample_overlap": [
+        "affiliation,",
+        "artyaffiliat",
+        "partyaffilia"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_070",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "ecificallyin",
+        "pecificallyi",
+        "specifically"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_088",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        ",includingth",
+        "chronologica",
+        "hronological"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_096",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        ",includingth",
+        "includingthe",
+        "specifically"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_099",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "omprehensive"
+      ]
+    },
+    {
+      "skill_file": "decompose-sequential-tenure-tracking/SKILL.md",
+      "eval_id": "ws_en_100",
+      "shared_char12_ngrams": 6,
+      "sample_overlap": [
+        "affiliation,",
+        "artyaffiliat",
+        "partyaffilia"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_010",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "administrati",
+        "dministrativ",
+        "ministrative"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_011",
+      "shared_char12_ngrams": 4,
+      "sample_overlap": [
+        "einformation",
+        "inglespecifi",
+        "nglespecific"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_025",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "omprehensive"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_039",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "ovidealistof",
+        "providealist",
+        "rovidealisto"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_047",
+      "shared_char12_ngrams": 6,
+      "sample_overlap": [
+        "administrati",
+        "dministrativ",
+        "eadministrat"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_051",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "ovidealistof",
+        "providealist",
+        "rovidealisto"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_061",
+      "shared_char12_ngrams": 9,
+      "sample_overlap": [
+        "eryindividua",
+        "everyindivid",
+        "feveryindivi"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_088",
+      "shared_char12_ngrams": 3,
+      "sample_overlap": [
+        "chronologica",
+        "einformation",
+        "hronological"
+      ]
+    },
+    {
+      "skill_file": "task-router/SKILL.md",
+      "eval_id": "ws_en_099",
+      "shared_char12_ngrams": 9,
+      "sample_overlap": [
+        "acomprehensi",
+        "comprehensiv",
+        "ehensivelist"
+      ]
+    }
+  ]
+}
