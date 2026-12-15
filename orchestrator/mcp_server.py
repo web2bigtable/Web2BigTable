@@ -615,8 +615,10 @@ async def execute_subtasks(subtasks: List[str], workboard: str = "") -> dict:
 
         # Reset fetch guard state so workers start fresh (prevents cross-run rate-limit carryover)
         guard_state_file = WORKSPACE_DIR / "skills" / "web-search" / ".agent" / "web_fetch_guard_state.json"
-        if guard_state_file.exists():
-            guard_state_file.unlink()
+        try:
+            guard_state_file.unlink(missing_ok=True)
+        except OSError:
+            pass
             _stderr_print("  [FetchGuard] Cleared web_fetch_guard_state.json for fresh run")
 
         # Raise per-host fetch limits so parallel workers don't exhaust quotas

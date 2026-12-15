@@ -157,7 +157,10 @@ class SkillManager:
         ]
         for info in infos:
             name = info.name.strip()
-            desc = (info.description or "").strip()
+            desc = compress_description(
+                info.description or "",
+                max_chars=self._max_description_chars,
+            )
             entry = f"- {name}: {desc}" if desc else f"- {name}"
             lines.append(entry)
         lines.append("[/Matched Skills]")

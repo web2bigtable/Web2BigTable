@@ -83,7 +83,7 @@ def call_llm(
     base_url: str | None = None,
     temperature: float = 0.0,
     max_tokens: int = 8192,
-    timeout: float = 120.0,
+    timeout: float = 360.0,
     retries: int = 3,
 ) -> str:
     """Call any OpenAI-compatible or OpenRouter chat-completions endpoint."""
@@ -114,7 +114,11 @@ def call_llm(
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
-    if cfg.reasoning_effort:
+    _is_local = any(h in endpoint_base for h in ("127.0.0.1", "localhost"))
+    if _is_local and "qwen3" in cfg.model.lower():
+        payload["max_tokens"] = min(int(max_tokens), 12288)
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
+    elif cfg.reasoning_effort:
         if cfg.api_provider == "openrouter":
             payload["reasoning"] = {"effort": cfg.reasoning_effort}
         else:

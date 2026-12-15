@@ -132,8 +132,17 @@ def create_app_context(init_logging: bool = True, llm=None) -> AppContext:
     library = SkillLibrary()
     _audit_and_migrate(library)
 
-    library._embedding.ensure(library.local_cache, library.skills_directory)
-    shared_ef = library._embedding.ef
+    import os as _os
+    _skip_emb = (
+        _os.getenv("DISABLE_CLOUD_EMBEDDINGS", "").strip().lower() in ("1", "true", "yes")
+        or _os.getenv("FROZEN_WORKER_SKILLS", "").strip().lower() in ("1", "true", "yes")
+    )
+    if _skip_emb:
+        shared_ef = None
+        logger.info("Frozen/BM25-only mode enabled; skipping ChromaDB embedding init (lock-free multi-process safe)")
+    else:
+        library._embedding.ensure(library.local_cache, library.skills_directory)
+        shared_ef = library._embedding.ef
 
     catalog_path = g_settings._resolve_path(g_settings.skills_catalog_path)
     cloud_catalog = CloudCatalog(catalog_path)

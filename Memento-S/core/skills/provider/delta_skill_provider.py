@@ -103,8 +103,9 @@ class DeltaSkillsProvider(SkillProvider):
         local_infos = [self._to_skill_info(skill) for skill in self._library.local_cache.values()]
         local_names = {info.name for info in local_infos}
 
+        _frozen = str(os.getenv("FROZEN_WORKER_SKILLS", "")).strip().lower() in {"1", "true", "yes", "on"}
         try:
-            cloud_results = self._cloud_catalog.search_embedding(query, k=k)
+            cloud_results = [] if _frozen else self._cloud_catalog.search_embedding(query, k=k)
         except Exception as e:
             logger.warning("Cloud retrieval failed: %s", e)
             cloud_results = []
@@ -169,7 +170,8 @@ class DeltaSkillsProvider(SkillProvider):
             source = "local"
             logger.info("resolve: found '%s' in local library (direct match)", norm_query)
 
-        if not skill:
+        frozen = str(os.getenv("FROZEN_WORKER_SKILLS", "")).strip().lower() in {"1", "true", "yes", "on"}
+        if not skill and not frozen:
             cloud_skill = await self._try_download_cloud_skill(query)
             if cloud_skill:
                 skill = cloud_skill
@@ -199,7 +201,7 @@ class DeltaSkillsProvider(SkillProvider):
 
         exec_result, generated_code = await self._executor.execute(skill, query, params)
 
-        if exec_result.success and source != "local":
+        if (not frozen) and exec_result.success and source != "local":
             try:
                 self._library.add_skill(skill)
                 logger.info("Skill '%s' (source=%s) stored to local library", skill.name, source)

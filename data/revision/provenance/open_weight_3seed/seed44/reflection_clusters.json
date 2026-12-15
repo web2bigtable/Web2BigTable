@@ -1,0 +1,98 @@
+[
+  {
+    "regime": "wide",
+    "type_name": "split-by-time-period",
+    "description": "This pattern is used when the task involves collecting data across a defined chronological range. Subtasks are assigned to workers based on distinct time intervals, ensuring parallel coverage of the timeline.",
+    "task_ids": [
+      "wsr1-9b2821b70725",
+      "wsr1-42d1acd7093f",
+      "wsr1-27f482015f6a",
+      "wsr1-86e73e694a79"
+    ],
+    "decomposition_pattern": "Partition the [TimeRange] into non-overlapping intervals and assign each interval to a worker to extract [Entity] data for that period."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-geographic-region",
+    "description": "This pattern is used when the task involves gathering data from multiple geographic regions or countries. Workers are assigned to specific regions to extract and compile [Entity] data independently.",
+    "task_ids": [
+      "wsr1-e1e3d8201076",
+      "wsr1-bf5bc4384451"
+    ],
+    "decomposition_pattern": "Divide the [GeographicRegion] into sub-regions or countries and assign each to a worker to extract [Entity] data with [Attribute] details."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-entity-list",
+    "description": "This pattern is used when the task involves compiling a list of [Entity]s with associated [Attribute]s. Workers are assigned subsets of the [Entity] list to extract and populate the required data.",
+    "task_ids": [
+      "wsr1-0ed55dd9e6a1",
+      "wsr1-c63be8ace81a",
+      "wsr1-75389f930f79",
+      "wsr1-8663cedd8351",
+      "wsr1-df2414332178",
+      "wsr1-75670f8fb509",
+      "wsr1-864b20754530"
+    ],
+    "decomposition_pattern": "Divide the [Entity] list into chunks and assign each chunk to a worker to extract [Attribute]s and [Constraint]s for each [Entity]."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-attribute-type",
+    "description": "This pattern is used when the task involves collecting multiple [Attribute]s for a single [Entity] or a small set of [Entity]s. Workers are assigned to extract specific [Attribute] categories, reducing the need for full [Entity] duplication.",
+    "task_ids": [
+      "wsr1-a36abac41aed",
+      "wsr1-3254f2c13356",
+      "wsr1-1ded39a4f7ef"
+    ],
+    "decomposition_pattern": "Assign workers to extract specific [Attribute] types (e.g., [Attribute1], [Attribute2]) for the same [Entity] set to reduce redundancy and improve parallelism."
+  },
+  {
+    "regime": "deep",
+    "type_name": "split-by-time-period",
+    "description": "This pattern is used when the query requires comparing or calculating values across two or more distinct time periods. The decomposition involves assigning each time period to a separate worker to gather the necessary data before performing the final computation.",
+    "task_ids": [
+      "xbench_adapted_920",
+      "xbench_adapted_904",
+      "xbench_adapted_909",
+      "xbench_adapted_910",
+      "xbench_adapted_915",
+      "xbench_adapted_905"
+    ],
+    "decomposition_pattern": "Assign each time period ([TimePeriod]) to a separate worker to extract the [Attribute] value. Combine the results to compute the [Operation] (e.g., difference, growth rate)."
+  },
+  {
+    "regime": "deep",
+    "type_name": "chain-of-entities",
+    "description": "This pattern is used when the query requires a sequence of entity-based lookups, where the output of one subtask is the input to the next. The decomposition involves breaking the chain into individual entity identification and attribute retrieval steps.",
+    "task_ids": [
+      "xbench_adapted_911",
+      "xbench_adapted_908",
+      "xbench_adapted_919",
+      "xbench_adapted_902",
+      "xbench_adapted_912",
+      "xbench_adapted_913",
+      "xbench_adapted_914",
+      "xbench_adapted_907"
+    ],
+    "decomposition_pattern": "Identify the first [Entity] and its [Attribute], then use that as input to identify the next [Entity] in the chain. Repeat until the final [Attribute] is retrieved."
+  },
+  {
+    "regime": "deep",
+    "type_name": "attribute-comparison",
+    "description": "This pattern is used when the query requires comparing a specific attribute of two or more entities. The decomposition involves assigning each entity to a separate worker to extract the [Attribute], then comparing the values to derive the final result.",
+    "task_ids": [
+      "xbench_adapted_906"
+    ],
+    "decomposition_pattern": "Assign each [Entity] to a separate worker to extract the [Attribute] (e.g., degree institution). Compare the results to identify the one that matches the [Constraint]."
+  },
+  {
+    "regime": "deep",
+    "type_name": "historical-fact-linkage",
+    "description": "This pattern is used when the query requires linking a historical event or figure to a related entity or location, often involving multiple contextual clues. The decomposition involves identifying the [Entity] and its historical context, then tracing the [Relationship] to the final entity.",
+    "task_ids": [
+      "xbench_adapted_917"
+    ],
+    "decomposition_pattern": "Identify the [Entity] (e.g., museum founder) and its [HistoricalEvent], then trace the [Relationship] (e.g., year of achievement) to the final [Attribute]."
+  }
+]

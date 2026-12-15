@@ -91,7 +91,10 @@ def _build_completion_kwargs(
         or os.getenv("REASONING_EFFORT")
         or "high"
     ).strip().lower()
-    if effort and effort not in {"none", "off", "disabled"}:
+    if effort in {"none", "off", "disabled"}:
+        if "openrouter" in model.lower():
+            extra_body["reasoning"] = {"enabled": False}
+    elif effort:
         if "openrouter" in model.lower():
             extra_body["reasoning"] = {"effort": effort}
         elif not base_url or "openai.com" in base_url:

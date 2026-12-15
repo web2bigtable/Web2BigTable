@@ -296,7 +296,8 @@ async def read_skill_tool(skill_name: str) -> str:
         return result
 
     # 2. Fallback: try downloading from cloud catalog
-    if _cloud_catalog is not None:
+    _frozen = str(os.getenv("FROZEN_WORKER_SKILLS", "")).strip().lower() in {"1", "true", "yes", "on"}
+    if (not _frozen) and _cloud_catalog is not None:
         try:
             from core.skills.provider.delta_skills.importers.utils import download_with_strategy
 

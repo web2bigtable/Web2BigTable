@@ -1,0 +1,98 @@
+[
+  {
+    "regime": "wide",
+    "type_name": "split-by-time-period",
+    "description": "This pattern is used when the dataset spans a defined chronological range and can be naturally partitioned by discrete time intervals (e.g., years, seasons, or ceremony numbers). Each worker is assigned a subset of the data based on a specific time segment, enabling parallel extraction of structured records.",
+    "task_ids": [
+      "wsr1-75389f930f79",
+      "wsr1-9b2821b70725",
+      "wsr1-27f482015f6a",
+      "wsr1-0ed55dd9e6a1"
+    ],
+    "decomposition_pattern": "Assign each worker a distinct [TimeRange] (e.g., 2005–2007, 2008–2010) to extract [Entity] records (e.g., operas, coaches, Grammy winners, sports teams) within that period."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-geographic-region",
+    "description": "This pattern is used when the dataset involves multiple [GeographicRegion]s and can be partitioned by location. Each worker is assigned a specific [GeographicRegion] to extract [Entity] records (e.g., districts, teams, events) within that area.",
+    "task_ids": [
+      "wsr1-86e73e694a79",
+      "wsr1-bf5bc4384451"
+    ],
+    "decomposition_pattern": "Assign each worker a specific [GeographicRegion] (e.g., China, Japan, South Korea, or a specific Indian state) to extract [Entity] records (e.g., events, districts) hosted or located in that region."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-organization",
+    "description": "This pattern is used when the dataset involves multiple [Organization]s and can be partitioned by entity. Each worker is assigned a specific [Organization] to extract [Entity] records (e.g., locomotives, football clubs) associated with that organization.",
+    "task_ids": [
+      "wsr1-228d56386ce5",
+      "wsr1-c63be8ace81a"
+    ],
+    "decomposition_pattern": "Assign each worker a specific [Organization] (e.g., a football league, a locomotive manufacturer) to extract [Entity] records (e.g., record signings, locomotive models) associated with that organization."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-category",
+    "description": "This pattern is used when the dataset can be naturally divided into distinct [Category]s. Each worker is assigned a specific [Category] to extract [Entity] records (e.g., pageants, films) that fall under that category.",
+    "task_ids": [
+      "wsr1-42d1acd7093f",
+      "wsr1-6cc4cae71304",
+      "wsr1-3254f2c13356"
+    ],
+    "decomposition_pattern": "Assign each worker a specific [Category] (e.g., a pageant name, a literary source type, a film adaptation type) to extract [Entity] records (e.g., winners, films) that fall under that category."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-list-item",
+    "description": "This pattern is used when the dataset is a flat list of [Entity]s with no clear [TimeRange], [GeographicRegion], or [Category] to partition by. Each worker is assigned a subset of the [Entity] list to extract full records for each [Entity].",
+    "task_ids": [
+      "wsr1-df2414332178",
+      "wsr1-75670f8fb509",
+      "wsr1-e1e3d8201076",
+      "wsr1-c8f698c37569",
+      "wsr1-8663cedd8351",
+      "wsr1-ca23d6bc8b03"
+    ],
+    "decomposition_pattern": "Assign each worker a subset of the [Entity] list (e.g., a group of player names, ship names, or game titles) to extract full [Attribute] records for each [Entity] in their assigned group."
+  },
+  {
+    "regime": "deep",
+    "type_name": "split-by-time-period",
+    "description": "This pattern is used when the main question requires comparing or analyzing data across two or more distinct time periods. The decomposition involves assigning each time period to a separate subtask to extract relevant data points, which are then combined to compute the final result.",
+    "task_ids": [
+      "xbench_adapted_905",
+      "xbench_adapted_915",
+      "xbench_adapted_910",
+      "xbench_adapted_920"
+    ],
+    "decomposition_pattern": "Assign each time period (e.g., 2018 vs 2021, 2022 vs 2023) to a separate worker to extract the relevant [Attribute] (e.g., profit, investment value, R&D expense) for that period. Combine the extracted values to compute the [Metric] (e.g., CAGR, difference, percentage change)."
+  },
+  {
+    "regime": "deep",
+    "type_name": "chain-of-entities",
+    "description": "This pattern is used when the question requires a sequence of entity-based inferences, where each subtask depends on the result of the previous one. The decomposition follows a logical chain of [Entity] identification, [Attribute] extraction, and [Relationship] resolution.",
+    "task_ids": [
+      "xbench_adapted_917",
+      "xbench_adapted_911",
+      "xbench_adapted_913",
+      "xbench_adapted_909",
+      "xbench_adapted_907",
+      "xbench_adapted_901",
+      "xbench_adapted_919"
+    ],
+    "decomposition_pattern": "Identify the first [Entity] from the question, extract a key [Attribute] or [Relationship], use that to identify the next [Entity], and repeat until the final [Attribute] or [Fact] is resolved."
+  },
+  {
+    "regime": "deep",
+    "type_name": "disambiguate-and-validate",
+    "description": "This pattern is used when the question involves ambiguous or overlapping [Entities] or [Facts], requiring disambiguation and validation of multiple candidates. The decomposition includes identifying potential [Entities], validating their [Attributes], and resolving contradictions or ambiguities.",
+    "task_ids": [
+      "xbench_adapted_902",
+      "xbench_adapted_903",
+      "xbench_adapted_912",
+      "xbench_adapted_908"
+    ],
+    "decomposition_pattern": "List potential [Entity] candidates, validate each against [Constraints] or [Attributes], and resolve conflicts or ambiguities to identify the correct [Entity] and extract the final [Fact]."
+  }
+]

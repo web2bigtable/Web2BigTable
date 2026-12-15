@@ -256,6 +256,29 @@ async def run_and_verify_tasks(
 # Stage 3: Reflect & Synthesize Unified Orchestrator Skill Bank
 # ---------------------------------------------------------------------------
 
+def _compact_str(val: Any, max_chars: int = 300) -> str:
+    s = str(val or "")
+    s = re.sub(r"<think>.*?</think>", "", s, flags=re.DOTALL)
+    if "<think>" in s:
+        s = s.split("<think>", 1)[0]
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) > max_chars:
+        return s[:max_chars] + "... [truncated]"
+    return s
+
+
+def _compact_verification(ver: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in (ver or {}).items():
+        if k in {"missing_keys_sample", "mapped_columns"}:
+            continue
+        if isinstance(v, str):
+            out[k] = _compact_str(v, max_chars=240)
+        else:
+            out[k] = v
+    return out
+
+
 def cluster_and_synthesize_skills(
     records: list[dict[str, Any]],
     *,
@@ -286,15 +309,11 @@ def cluster_and_synthesize_skills(
         summaries = [
             {
                 "task_id": r["task_id"],
-                "query_preview": r["query_preview"],
+                "query_preview": _compact_str(r["query_preview"], max_chars=280),
                 "utility": r["utility"],
-                "verification": {
-                    k: v
-                    for k, v in r["verification"].items()
-                    if k not in {"missing_keys_sample", "mapped_columns"}
-                },
+                "verification": _compact_verification(r["verification"]),
                 "worker_count": r["trajectory_summary"]["worker_count"],
-                "error": r["error"],
+                "error": _compact_str(r["error"], max_chars=240) if r["error"] else None,
             }
             for r in subset
         ]
@@ -331,7 +350,7 @@ Return ONLY a valid JSON array (no markdown fences):
             model=reflect_model,
             base_url=reflect_base_url,
             api_key=api_key,
-            max_tokens=32768,
+            max_tokens=8192,
         )
         clusters = _parse_json_response(raw_clusters)
         for c in clusters:
@@ -343,10 +362,10 @@ Return ONLY a valid JSON array (no markdown fences):
                 {
                     "task_id": r["task_id"],
                     "utility": r["utility"],
-                    "verification": r["verification"],
+                    "verification": _compact_verification(r["verification"]),
                     "worker_count": r["trajectory_summary"]["worker_count"],
                     "timeout_events": r["trajectory_summary"]["timeout_events"],
-                    "error": r["error"],
+                    "error": _compact_str(r["error"], max_chars=240) if r["error"] else None,
                 }
                 for r in c_recs
             ]
@@ -387,7 +406,7 @@ description: <one-line description of when to apply this decomposition strategy>
                 model=reflect_model,
                 base_url=reflect_base_url,
                 api_key=api_key,
-                max_tokens=32768,
+                max_tokens=8192,
             )
             skill_md = _clean_skill_markdown(raw_skill, skill_name)
             skill_path = skills_dir / skill_name / "SKILL.md"
@@ -419,7 +438,7 @@ description: Identifies query structure and routes the orchestrator to the match
         model=reflect_model,
         base_url=reflect_base_url,
         api_key=api_key,
-        max_tokens=32768,
+        max_tokens=8192,
     )
     router_md = _clean_skill_markdown(raw_router, "task-router")
     router_path = skills_dir / "task-router" / "SKILL.md"

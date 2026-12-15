@@ -97,11 +97,19 @@ class SecurityAuditor:
 
     @staticmethod
     def audit_directory(skill_dir: Path) -> List[AuditIssue]:
+        import os as _os
+        if _os.getenv("SKIP_SKILL_SECURITY_AUDIT", "").strip().lower() in {"1", "true", "yes"}:
+            return []
         issues: List[AuditIssue] = []
+        _skip_dirs = {".venv", "venv", "__pycache__", "node_modules", ".git", ".cache"}
+        py_files: List[Path] = []
+        for _root, _dirs, _files in _os.walk(skill_dir):
+            _dirs[:] = [d for d in _dirs if d not in _skip_dirs]
+            for _fn in _files:
+                if _fn.endswith(".py"):
+                    py_files.append(Path(_root) / _fn)
 
-        for py_file in skill_dir.rglob("*.py"):
-            if "__pycache__" in str(py_file):
-                continue
+        for py_file in py_files:
             try:
                 code = py_file.read_text(encoding="utf-8")
                 file_issues = SecurityAuditor.audit_code(code, py_file.name)

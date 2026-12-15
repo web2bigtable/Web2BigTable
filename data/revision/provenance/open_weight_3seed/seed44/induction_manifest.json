@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-12-15T17:43:40.670354+00:00",
+  "elapsed_seconds": 3030.85,
+  "seed": 44,
+  "models": {
+    "orchestrator": "Qwen/Qwen3-32B",
+    "worker": "Qwen/Qwen3-32B",
+    "reflect": "Qwen/Qwen3-32B"
+  },
+  "input_datasets": {
+    "wide": {
+      "path": "data/revision/wideseek_r1_external20.jsonl",
+      "sha256": "2e2cb37b92f31abcb6efbedfcd3f9538459b151577c05f57a5405e21f4661818",
+      "count": 20
+    },
+    "deep": {
+      "path": "data/revision/xbench_adapted20.jsonl",
+      "sha256": "0fa471331a76a5dd045ebe5f6a8e23625dad22cbcd30f7cbe2925aef672238d3",
+      "count": 20
+    }
+  },
+  "episode_order": [
+    "xbench_adapted_920",
+    "xbench_adapted_911",
+    "wsr1-e1e3d8201076",
+    "wsr1-9b2821b70725",
+    "xbench_adapted_904",
+    "xbench_adapted_908",
+    "wsr1-0ed55dd9e6a1",
+    "wsr1-a36abac41aed",
+    "wsr1-c63be8ace81a",
+    "xbench_adapted_919",
+    "wsr1-6cc4cae71304",
+    "xbench_adapted_902",
+    "wsr1-228d56386ce5",
+    "xbench_adapted_906",
+    "xbench_adapted_912",
+    "xbench_adapted_916",
+    "wsr1-bf5bc4384451",
+    "wsr1-c8f698c37569",
+    "xbench_adapted_909",
+    "wsr1-42d1acd7093f",
+    "xbench_adapted_901",
+    "wsr1-3254f2c13356",
+    "xbench_adapted_903",
+    "wsr1-75389f930f79",
+    "xbench_adapted_918",
+    "wsr1-8663cedd8351",
+    "xbench_adapted_910",
+    "wsr1-df2414332178",
+    "xbench_adapted_913",
+    "wsr1-75670f8fb509",
+    "xbench_adapted_917",
+    "wsr1-ca23d6bc8b03",
+    "wsr1-27f482015f6a",
+    "wsr1-86e73e694a79",
+    "xbench_adapted_905",
+    "wsr1-1ded39a4f7ef",
+    "wsr1-864b20754530",
+    "xbench_adapted_915",
+    "xbench_adapted_914",
+    "xbench_adapted_907"
+  ],
+  "clusters_count": 8,
+  "unique_worker_skills_used": 25,
+  "worker_skills_used": [
+    "browser_use",
+    "chat-with-pdf",
+    "compress-pdf",
+    "data-extractor",
+    "data-processor",
+    "deep-research",
+    "docx",
+    "download",
+    "file-path-traversal-testing",
+    "fixing-metadata",
+    "gitload",
+    "pdf",
+    "pdf-converter",
+    "pdf-extract",
+    "pget",
+    "research",
+    "research-cog",
+    "school-finder",
+    "searxng-web-search",
+    "skill_creator",
+    "upstage-document-parse",
+    "web-multi-search",
+    "web_search",
+    "xlsx",
+    "yt-dlp-downloader"
+  ],
+  "generated_skills_dir": "data/revision/provenance/open_weight_3seed/seed44/orchestrator_skills",
+  "generated_skills_manifest": {
+    "decompose-attribute-comparison/SKILL.md": {
+      "sha256": "c02f151e30b4dc0ef8b44e2b78c9c40d9936c01162da2979dd588cedf095a2b9",
+      "bytes": 1681,
+      "lines": 22
+    },
+    "decompose-chain-of-entities/SKILL.md": {
+      "sha256": "fdaf43089aa1f762b62064a558f1f689dc04b8d2a9cc1b6095c91d8c0ceca9df",
+      "bytes": 1845,
+      "lines": 27
+    },
+    "decompose-historical-fact-linkage/SKILL.md": {
+      "sha256": "77913a11069b94e4c8ba78cc91348105cfa716f7c596e36bcae7f2d74ff176b6",
+      "bytes": 1767,
+      "lines": 25
+    },
+    "decompose-split-by-attribute-type/SKILL.md": {
+      "sha256": "b1575e6bf807817df3eb2087731b9a79aa8b75d9670cf29cc17967468d641ae6",
+      "bytes": 2235,
+      "lines": 26
+    },
+    "decompose-split-by-entity-list/SKILL.md": {
+      "sha256": "9b3b68cab252ee018a6670ede5cb11795c04b5e09284fc8b3f2646ea471ed172",
+      "bytes": 1933,
+      "lines": 26
+    },
+    "decompose-split-by-geographic-region/SKILL.md": {
+      "sha256": "c3aa3a9440af179fcb17c7382df84e58d2244c0ad0920ade94332fbba68d5f32",
+      "bytes": 1721,
+      "lines": 21
+    },
+    "decompose-split-by-time-period/SKILL.md": {
+      "sha256": "028ee38f6ffa7f60e9f6680ee1deed1b747d2d89596682ea05e967e01c1cd475",
+      "bytes": 1687,
+      "lines": 24
+    },
+    "task-router/SKILL.md": {
+      "sha256": "96a3d666d6dd37a3f2a5dbeb557a7fab6a69279b40fa1b80fc1ed5d2c69ac059",
+      "bytes": 3738,
+      "lines": 63
+    },
+    "workboard/SKILL.md": {
+      "sha256": "010d83bd69662a46716d139481efc2063252ba3e7885cdf300470c6cbe835b6a",
+      "bytes": 1207,
+      "lines": 35
+    }
+  }
+}

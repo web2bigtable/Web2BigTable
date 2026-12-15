@@ -119,15 +119,21 @@ def google_search(query: str, num_results: int = 10) -> list[dict]:
     serper_key = (os.getenv("SERPER_API_KEY") or os.getenv("SERPER_DEV_API_KEY") or "").strip()
     serpapi_key = (os.getenv("SERPAPI_API_KEY") or "").strip()
     if serper_key:
-        try:
-            return _search_with_serper(q, num_results=n)
-        except Exception as serper_exc:
-            if serpapi_key:
-                return _search_with_serpapi(q, num_results=n)
-            raise RuntimeError(
-                "Serper search failed and no SerpAPI fallback key is set: "
-                f"{type(serper_exc).__name__}: {serper_exc}"
-            ) from serper_exc
+        import random, time
+        serper_exc = None
+        for _attempt in range(3):
+            try:
+                return _search_with_serper(q, num_results=n)
+            except Exception as _exc:
+                serper_exc = _exc
+                if _attempt < 2:
+                    time.sleep(0.6 * (2 ** _attempt) + random.uniform(0.1, 0.5))
+        if serpapi_key:
+            return _search_with_serpapi(q, num_results=n)
+        raise RuntimeError(
+            "Serper search failed after 3 attempts and no SerpAPI fallback key is set: "
+            f"{type(serper_exc).__name__}: {serper_exc}"
+        ) from serper_exc
     if serpapi_key:
         return _search_with_serpapi(q, num_results=n)
     raise RuntimeError("Missing search API key: set SERPER_API_KEY (or fallback SERPAPI_API_KEY)")

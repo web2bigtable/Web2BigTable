@@ -228,6 +228,10 @@ class EmbeddingStore:
 
     @staticmethod
     def _select_embedding_model() -> str:
+        import os as _os
+        if _os.getenv("DISABLE_CLOUD_EMBEDDINGS", "").strip().lower() in ("1", "true", "yes"):
+            logger.info("Embedding disabled via DISABLE_CLOUD_EMBEDDINGS=1, using BM25 only")
+            return "none"
         model = g_settings.embedding_model.strip().lower()
         if model in ("none", "disabled", "off", "false"):
             logger.info("Embedding disabled (EMBEDDING_MODEL=%s), using BM25 only", g_settings.embedding_model)

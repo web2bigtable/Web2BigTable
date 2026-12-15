@@ -1,0 +1,137 @@
+{
+  "timestamp": "2026-12-15T15:51:54.866512+00:00",
+  "elapsed_seconds": 3469.85,
+  "seed": 42,
+  "models": {
+    "orchestrator": "Qwen/Qwen3-32B",
+    "worker": "Qwen/Qwen3-32B",
+    "reflect": "Qwen/Qwen3-32B"
+  },
+  "input_datasets": {
+    "wide": {
+      "path": "data/revision/wideseek_r1_external20.jsonl",
+      "sha256": "2e2cb37b92f31abcb6efbedfcd3f9538459b151577c05f57a5405e21f4661818",
+      "count": 20
+    },
+    "deep": {
+      "path": "data/revision/xbench_adapted20.jsonl",
+      "sha256": "0fa471331a76a5dd045ebe5f6a8e23625dad22cbcd30f7cbe2925aef672238d3",
+      "count": 20
+    }
+  },
+  "episode_order": [
+    "wsr1-3254f2c13356",
+    "wsr1-75670f8fb509",
+    "wsr1-bf5bc4384451",
+    "xbench_adapted_917",
+    "xbench_adapted_906",
+    "xbench_adapted_905",
+    "xbench_adapted_911",
+    "wsr1-1ded39a4f7ef",
+    "wsr1-228d56386ce5",
+    "xbench_adapted_913",
+    "xbench_adapted_902",
+    "xbench_adapted_909",
+    "xbench_adapted_904",
+    "wsr1-27f482015f6a",
+    "wsr1-42d1acd7093f",
+    "xbench_adapted_915",
+    "xbench_adapted_916",
+    "xbench_adapted_907",
+    "wsr1-e1e3d8201076",
+    "xbench_adapted_903",
+    "xbench_adapted_901",
+    "xbench_adapted_912",
+    "xbench_adapted_918",
+    "xbench_adapted_910",
+    "wsr1-c8f698c37569",
+    "wsr1-75389f930f79",
+    "xbench_adapted_920",
+    "xbench_adapted_914",
+    "wsr1-6cc4cae71304",
+    "wsr1-df2414332178",
+    "xbench_adapted_919",
+    "xbench_adapted_908",
+    "wsr1-8663cedd8351",
+    "wsr1-9b2821b70725",
+    "wsr1-c63be8ace81a",
+    "wsr1-86e73e694a79",
+    "wsr1-a36abac41aed",
+    "wsr1-0ed55dd9e6a1",
+    "wsr1-ca23d6bc8b03",
+    "wsr1-864b20754530"
+  ],
+  "clusters_count": 8,
+  "unique_worker_skills_used": 21,
+  "worker_skills_used": [
+    "academic-researcher",
+    "annualreports",
+    "browser_use",
+    "compress-pdf",
+    "docx",
+    "download",
+    "edgartools",
+    "gitload",
+    "pdf",
+    "pdf-extract",
+    "pget",
+    "querit-search",
+    "research",
+    "research-lookup",
+    "research_lookup",
+    "searxng-web-search",
+    "uv_pip_install",
+    "web-search-advanced-financial-report",
+    "web_search",
+    "xlsx",
+    "yt-dlp-downloader"
+  ],
+  "generated_skills_dir": "data/revision/provenance/open_weight_3seed/seed42/orchestrator_skills",
+  "generated_skills_manifest": {
+    "decompose-chain-of-entities/SKILL.md": {
+      "sha256": "16157c4f51f209b4da99403fb7418cc84808385dbdffae33b5cae10af6667f1a",
+      "bytes": 1724,
+      "lines": 27
+    },
+    "decompose-disambiguate-and-validate/SKILL.md": {
+      "sha256": "6d73c910db2ef8fa8cb269f47f9d8a7e506e55e760778b402b6311b88771c830",
+      "bytes": 2569,
+      "lines": 27
+    },
+    "decompose-split-by-category/SKILL.md": {
+      "sha256": "2429d6de0a904ada1c09e512880656f4e52627c59bbdeb8fb6ecf0dbeb939503",
+      "bytes": 1867,
+      "lines": 25
+    },
+    "decompose-split-by-geographic-region/SKILL.md": {
+      "sha256": "54d2054e93cb75b5712f0fdf3bdfc03a1ece5d3567683163ca5972384f421d5b",
+      "bytes": 2003,
+      "lines": 23
+    },
+    "decompose-split-by-list-item/SKILL.md": {
+      "sha256": "6685ce8c34e83ffb7c9e226f213726d6645ffa7d1056d6b74cd8f9c59a8c7945",
+      "bytes": 1821,
+      "lines": 22
+    },
+    "decompose-split-by-organization/SKILL.md": {
+      "sha256": "351044594781ba199ecfef9ab58cd8d7f668ea25ddc0069350fd173b1bc7fcf6",
+      "bytes": 1939,
+      "lines": 21
+    },
+    "decompose-split-by-time-period/SKILL.md": {
+      "sha256": "0e6060fc744edac8bb4e20b5fc80cb70d85d7e11d153835dc42c9088b7087190",
+      "bytes": 1829,
+      "lines": 24
+    },
+    "task-router/SKILL.md": {
+      "sha256": "d36f2945ae5dc8633f4dfd448d8414861ecfc7956e79d87118d1d37c244665de",
+      "bytes": 4274,
+      "lines": 74
+    },
+    "workboard/SKILL.md": {
+      "sha256": "010d83bd69662a46716d139481efc2063252ba3e7885cdf300470c6cbe835b6a",
+      "bytes": 1207,
+      "lines": 35
+    }
+  }
+}

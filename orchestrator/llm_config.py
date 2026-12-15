@@ -148,18 +148,32 @@ def build_chat_model(
         default_model=default_model,
         reasoning_effort=reasoning_effort,
     )
+    role_prefix = role.upper()
+    temp_env = os.getenv(f"{role_prefix}_TEMPERATURE")
+    eff_temp = float(temp_env) if (temp_env is not None and temp_env.strip() != "") else temperature
     kwargs: dict = {
         "model": cfg.model,
         "openai_api_key": cfg.api_key,
-        "temperature": temperature,
+        "temperature": eff_temp,
     }
+    max_tok_env = os.getenv(f"{role_prefix}_MAX_TOKENS") or os.getenv("LLM_MAX_TOKENS")
+    if max_tok_env and max_tok_env.strip().isdigit():
+        kwargs["max_tokens"] = int(max_tok_env.strip())
+    pres_env = os.getenv(f"{role_prefix}_PRESENCE_PENALTY")
+    if pres_env and pres_env.strip():
+        kwargs["presence_penalty"] = float(pres_env.strip())
     if cfg.base_url:
         kwargs["openai_api_base"] = cfg.base_url
+    extra_body: dict = {}
     if cfg.reasoning_effort:
         if cfg.api_provider == "openrouter":
-            kwargs["extra_body"] = {"reasoning": {"effort": cfg.reasoning_effort}}
-        else:
+            extra_body["reasoning"] = {"effort": cfg.reasoning_effort}
+        elif not cfg.base_url or "openai.com" in cfg.base_url:
             kwargs["reasoning_effort"] = cfg.reasoning_effort
+    elif "qwen3" in cfg.model.lower():
+        extra_body["chat_template_kwargs"] = {"enable_thinking": False}
+    if extra_body:
+        kwargs["extra_body"] = extra_body
     kwargs.setdefault("max_retries", 10)
     return ChatOpenAI(**kwargs)
 

@@ -374,7 +374,11 @@ uv run python eval/run_widesearch.py --all --n-repeats 4 \
   --output eval/results/ws_qwen3
 ```
 
-### 4. Contamination Audit & Statistical Significance
+### 4. Contamination Audit, Open-Weight Provenance & Statistical Significance
+
+Provenance artefacts archived under `data/revision/provenance/` include:
+- Primary 40-task offline induction manifest, reflection clusters, contamination audits, and runtime telemetry (`induction_manifest.json`, `reflection_clusters.json`, `contamination_*.json`, `telemetry_audit.json`);
+- Three-seed pure open-weight offline induction stability archives (`open_weight_3seed/seed{42,43,44}/`, run end-to-end with `Qwen/Qwen3-32B` and zero proprietary API calls).
 
 ```bash
 # Audit lexical overlap between data/revision + orchestrator_skills and an evaluation set

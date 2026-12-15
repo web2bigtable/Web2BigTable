@@ -1,0 +1,131 @@
+[
+  {
+    "regime": "wide",
+    "type_name": "split-by-time-period",
+    "description": "This pattern is used when the task involves collecting data across a defined chronological range. Subtasks are assigned to workers based on distinct time intervals to ensure parallel coverage of the timeline.",
+    "task_ids": [
+      "wsr1-bf5bc4384451",
+      "wsr1-864b20754530",
+      "wsr1-9b2821b70725",
+      "wsr1-27f482015f6a",
+      "wsr1-6cc4cae71304"
+    ],
+    "decomposition_pattern": "Divide the [TimeRange] into non-overlapping intervals and assign each interval to a worker to extract [Entity] data for that period."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-entity-list",
+    "description": "This pattern is used when the task involves compiling data for a known list of [Entity]s. Each worker is assigned a subset of the [Entity] list to extract and verify associated [Attribute]s.",
+    "task_ids": [
+      "wsr1-df2414332178",
+      "wsr1-1ded39a4f7ef",
+      "wsr1-e1e3d8201076"
+    ],
+    "decomposition_pattern": "Partition the [Entity] list into subsets and assign each subset to a worker to extract [Attribute]s for each [Entity] in their assigned group."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-geographic-region",
+    "description": "This pattern is used when the task involves gathering data for a set of [Entity]s distributed across [GeographicRegion]s. Workers are assigned to specific regions to extract [Attribute]s for [Entity]s within their assigned area.",
+    "task_ids": [
+      "wsr1-bf5bc4384451"
+    ],
+    "decomposition_pattern": "Divide the [GeographicRegion] into subregions and assign each subregion to a worker to extract [Entity] data and [Attribute]s specific to that area."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-attribute-type",
+    "description": "This pattern is used when the task involves collecting multiple [Attribute]s for a set of [Entity]s. Workers are assigned to extract specific [Attribute] categories for all [Entity]s in the dataset.",
+    "task_ids": [
+      "wsr1-0ed55dd9e6a1",
+      "wsr1-42d1acd7093f"
+    ],
+    "decomposition_pattern": "Assign each worker to extract a specific [Attribute] type (e.g., [Value], [Owner], [Year]) for all [Entity]s in the dataset."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-structured-event",
+    "description": "This pattern is used when the task involves compiling data for a series of [Event]s with known [Constraint]s. Workers are assigned to extract [Event] details based on predefined categories or types.",
+    "task_ids": [
+      "wsr1-c63be8ace81a",
+      "wsr1-ca23d6bc8b03"
+    ],
+    "decomposition_pattern": "Assign workers to extract [Event] data for specific [Event] types or categories (e.g., [ModelType], [FilmType]) under a shared [Constraint]."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-chronological-tenure",
+    "description": "This pattern is used when the task involves documenting the tenures of [Entity]s (e.g., officials, leaders) over time. Workers are assigned to extract [Entity]s who held office during specific [TimeRange]s.",
+    "task_ids": [
+      "wsr1-75670f8fb509"
+    ],
+    "decomposition_pattern": "Divide the [TimeRange] into segments and assign each segment to a worker to extract [Entity]s who held [Role] during that period."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-serial-number",
+    "description": "This pattern is used when the task involves compiling data for a set of [Entity]s with unique identifiers (e.g., serial numbers, model designations). Workers are assigned to extract [Attribute]s for specific [Entity] ranges or groups.",
+    "task_ids": [
+      "wsr1-c63be8ace81a"
+    ],
+    "decomposition_pattern": "Assign workers to extract [Attribute]s for [Entity]s based on ranges or groups of [Entity] identifiers (e.g., model numbers, serial ranges)."
+  },
+  {
+    "regime": "wide",
+    "type_name": "split-by-chronological-milestone",
+    "description": "This pattern is used when the task involves tracking [Event]s or [Entity]s that mark significant milestones over time. Workers are assigned to extract [Event]s or [Entity]s that occurred or were recognized in specific [TimeRange]s.",
+    "task_ids": [
+      "wsr1-8663cedd8351"
+    ],
+    "decomposition_pattern": "Assign workers to extract [Event]s or [Entity]s that achieved [Milestone] in specific [TimeRange]s or [Year]s."
+  },
+  {
+    "regime": "deep",
+    "type_name": "split-by-time-period",
+    "description": "This pattern involves decomposing a query into subtasks based on distinct time periods. Each subtask retrieves information from a specific time point or range, and the final answer is derived by comparing or combining these time-based results.",
+    "task_ids": [
+      "xbench_adapted_901",
+      "xbench_adapted_905",
+      "xbench_adapted_915",
+      "xbench_adapted_910"
+    ],
+    "decomposition_pattern": "Split the query into subtasks for each relevant time period (e.g., 2018, 2021, 2023), assign each to a worker, and combine the results to compute the final answer."
+  },
+  {
+    "regime": "deep",
+    "type_name": "chain-of-entities",
+    "description": "This pattern involves a sequential chain of entities where each subtask identifies or verifies a specific entity, and the next subtask uses the result of the previous one. The final answer is derived by following the chain of relationships between entities.",
+    "task_ids": [
+      "xbench_adapted_902",
+      "xbench_adapted_908",
+      "xbench_adapted_911",
+      "xbench_adapted_918",
+      "xbench_adapted_919",
+      "xbench_adapted_912",
+      "xbench_adapted_917"
+    ],
+    "decomposition_pattern": "Identify the first entity, use it to find the next entity in the chain, and continue until the final entity or attribute is reached."
+  },
+  {
+    "regime": "deep",
+    "type_name": "attribute-comparison",
+    "description": "This pattern involves comparing a specific attribute (e.g., number of awards, financial figures) between two or more entities. Each subtask retrieves the attribute value for a different entity, and the final answer is derived by comparing these values.",
+    "task_ids": [
+      "xbench_adapted_906",
+      "xbench_adapted_916",
+      "xbench_adapted_920",
+      "xbench_adapted_914"
+    ],
+    "decomposition_pattern": "Assign each worker to retrieve a specific attribute value for a different entity, then compare the values to compute the final result."
+  },
+  {
+    "regime": "deep",
+    "type_name": "single-lookup",
+    "description": "This pattern involves a single, direct lookup of a specific fact or value. The query is straightforward and does not require multiple hops or complex decomposition. A single worker can retrieve the final answer directly.",
+    "task_ids": [
+      "xbench_adapted_904",
+      "xbench_adapted_913"
+    ],
+    "decomposition_pattern": "Assign the query to a single worker who can directly retrieve the final answer without intermediate steps."
+  }
+]

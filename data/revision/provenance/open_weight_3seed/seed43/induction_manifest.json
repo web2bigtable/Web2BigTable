@@ -1,0 +1,167 @@
+{
+  "timestamp": "2026-12-15T16:52:06.994543+00:00",
+  "elapsed_seconds": 3549.14,
+  "seed": 43,
+  "models": {
+    "orchestrator": "Qwen/Qwen3-32B",
+    "worker": "Qwen/Qwen3-32B",
+    "reflect": "Qwen/Qwen3-32B"
+  },
+  "input_datasets": {
+    "wide": {
+      "path": "data/revision/wideseek_r1_external20.jsonl",
+      "sha256": "2e2cb37b92f31abcb6efbedfcd3f9538459b151577c05f57a5405e21f4661818",
+      "count": 20
+    },
+    "deep": {
+      "path": "data/revision/xbench_adapted20.jsonl",
+      "sha256": "0fa471331a76a5dd045ebe5f6a8e23625dad22cbcd30f7cbe2925aef672238d3",
+      "count": 20
+    }
+  },
+  "episode_order": [
+    "xbench_adapted_902",
+    "xbench_adapted_908",
+    "wsr1-bf5bc4384451",
+    "wsr1-df2414332178",
+    "wsr1-a36abac41aed",
+    "xbench_adapted_901",
+    "xbench_adapted_906",
+    "xbench_adapted_911",
+    "xbench_adapted_916",
+    "xbench_adapted_918",
+    "xbench_adapted_915",
+    "wsr1-86e73e694a79",
+    "wsr1-864b20754530",
+    "wsr1-c63be8ace81a",
+    "xbench_adapted_920",
+    "xbench_adapted_909",
+    "wsr1-228d56386ce5",
+    "xbench_adapted_903",
+    "xbench_adapted_907",
+    "wsr1-75670f8fb509",
+    "xbench_adapted_913",
+    "wsr1-8663cedd8351",
+    "wsr1-42d1acd7093f",
+    "xbench_adapted_914",
+    "xbench_adapted_905",
+    "wsr1-0ed55dd9e6a1",
+    "wsr1-c8f698c37569",
+    "wsr1-1ded39a4f7ef",
+    "xbench_adapted_919",
+    "wsr1-e1e3d8201076",
+    "wsr1-75389f930f79",
+    "wsr1-ca23d6bc8b03",
+    "xbench_adapted_912",
+    "xbench_adapted_917",
+    "wsr1-9b2821b70725",
+    "xbench_adapted_904",
+    "xbench_adapted_910",
+    "wsr1-3254f2c13356",
+    "wsr1-27f482015f6a",
+    "wsr1-6cc4cae71304"
+  ],
+  "clusters_count": 12,
+  "unique_worker_skills_used": 31,
+  "worker_skills_used": [
+    "annualreports",
+    "browser_use",
+    "compress-pdf",
+    "data-extractor",
+    "datacommons-client",
+    "datacommons_client",
+    "download",
+    "edgartools",
+    "finnhub",
+    "image_analysis",
+    "internet-lookup-verifier",
+    "local-rag-search",
+    "moltpad",
+    "omnisearch",
+    "pdf",
+    "pdf-extract",
+    "pget",
+    "python3",
+    "scryfall-mtg",
+    "search-strategy",
+    "search_strategy",
+    "searxng-web-search",
+    "skill_creator",
+    "sure",
+    "uv_pip_install",
+    "verify-claims",
+    "web-search-advanced-financial-report",
+    "web_search",
+    "web_search-hub",
+    "winter-olympics-east-asia",
+    "xlsx"
+  ],
+  "generated_skills_dir": "data/revision/provenance/open_weight_3seed/seed43/orchestrator_skills",
+  "generated_skills_manifest": {
+    "decompose-attribute-comparison/SKILL.md": {
+      "sha256": "3f61022d37696e1c27359b67b689d89b7a167006041550160fa8daa39e0323d1",
+      "bytes": 2159,
+      "lines": 28
+    },
+    "decompose-chain-of-entities/SKILL.md": {
+      "sha256": "55f98d1cf2988a1823e22056469546965f0ca093c0e3f53b42e6044a1a87f3ed",
+      "bytes": 1679,
+      "lines": 27
+    },
+    "decompose-single-lookup/SKILL.md": {
+      "sha256": "d3dc25bbdd2fe0a7d29f28277818e4f9b923a68f6831df67e5820d342a0cce06",
+      "bytes": 1602,
+      "lines": 22
+    },
+    "decompose-split-by-attribute-type/SKILL.md": {
+      "sha256": "551b330c3c45746a369b67e8f856d1bbf8d78ea374ea335a3de775619367c4e7",
+      "bytes": 1844,
+      "lines": 25
+    },
+    "decompose-split-by-chronological-milestone/SKILL.md": {
+      "sha256": "5b5f165d47d6a3d5dfc3b4af9ca5a03bbab075707a878bb606f677a54b776893",
+      "bytes": 1598,
+      "lines": 22
+    },
+    "decompose-split-by-chronological-tenure/SKILL.md": {
+      "sha256": "74c42b71dae2fdc995532a084035ceee350fbddbadd8e0fea7a091df4e6fe049",
+      "bytes": 1621,
+      "lines": 21
+    },
+    "decompose-split-by-entity-list/SKILL.md": {
+      "sha256": "1099c1307e487c4b3febb62f38633feee1e0c33d0a3b8c688ef4b59c2b5dd4aa",
+      "bytes": 2042,
+      "lines": 27
+    },
+    "decompose-split-by-geographic-region/SKILL.md": {
+      "sha256": "8be7a58f9bbc81f16d0caf396e398d0bca673ab832c70830561a4df2a82dafe9",
+      "bytes": 2065,
+      "lines": 25
+    },
+    "decompose-split-by-serial-number/SKILL.md": {
+      "sha256": "cbf9e43e6b6efc5fe73c3a24393a0a32c5a788adaef411bea743e9a46c2e43cd",
+      "bytes": 1818,
+      "lines": 25
+    },
+    "decompose-split-by-structured-event/SKILL.md": {
+      "sha256": "6c4cc59dae8e94cfd7af0cebc118aa509754dfd2466f4de8f981e5e72f20cf23",
+      "bytes": 2038,
+      "lines": 22
+    },
+    "decompose-split-by-time-period/SKILL.md": {
+      "sha256": "ceb006a58637d5fbf45dfcd26eb7bbb75fcadded9788a422fbc7fdc85e29b6db",
+      "bytes": 2305,
+      "lines": 33
+    },
+    "task-router/SKILL.md": {
+      "sha256": "4baa5d5e3eda430cebf60163720cce13ea1535eeaca4a5820469b4d9f5c9b5b8",
+      "bytes": 3975,
+      "lines": 102
+    },
+    "workboard/SKILL.md": {
+      "sha256": "010d83bd69662a46716d139481efc2063252ba3e7885cdf300470c6cbe835b6a",
+      "bytes": 1207,
+      "lines": 35
+    }
+  }
+}
